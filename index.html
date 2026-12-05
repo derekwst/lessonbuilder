@@ -1,0 +1,3090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ELT Lesson Studio · HK P1–S3 Instructional Design Workbench</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Custom subtle scrollbars for independent workspace panes */
+    .pane-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .pane-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .pane-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .pane-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Desktop viewport-locked workspace so all 3 panes scroll cleanly */
+    @media (min-width: 1024px) {
+      .workspace-shell {
+        height: calc(100vh - 60px);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .workspace-grid-pedagogy {
+        display: grid;
+        grid-template-columns: minmax(305px, 335px) minmax(0, 1fr) minmax(305px, 345px);
+        gap: 1rem;
+        flex: 1 1 0%;
+        min-height: 0;
+      }
+      .workspace-grid-free {
+        display: grid;
+        grid-template-columns: minmax(305px, 340px) minmax(0, 1fr);
+        gap: 1.25rem;
+        flex: 1 1 0%;
+        min-height: 0;
+      }
+    }
+
+    .drag-over {
+      border-color: #0d9488 !important;
+      background-color: #f0fdfa !important;
+    }
+
+    .sequence-card {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body, .workspace-shell {
+        height: auto !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+      }
+      .pane-scroll {
+        overflow: visible !important;
+        max-height: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2.5 no-print">
+    <span class="w-5 h-5 rounded-full bg-teal-500/20 text-teal-300 flex items-center justify-center text-xs">✓</span>
+    <span id="toast-msg">Updated lesson plan</span>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- TOP HEADER BAR (Compact 60px Single-Row Workbench Toolbar)              -->
+  <!-- ======================================================================= -->
+  <header class="sticky top-0 z-30 h-auto lg:h-[60px] bg-white border-b border-slate-200 px-4 lg:px-5 py-2.5 lg:py-0 flex items-center no-print">
+    <div class="w-full max-w-[1800px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
+
+      <!-- Left: Brand Identity + Mode Switcher -->
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-600 to-emerald-700 text-white flex items-center justify-center font-serif text-lg font-semibold shadow-xs">
+            E
+          </div>
+          <div class="leading-tight">
+            <div class="flex items-center gap-1.5">
+              <span class="text-sm font-extrabold tracking-tight text-slate-900">ELT Lesson Studio</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200">HK P1–S3</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="h-5 w-px bg-slate-200 hidden sm:block"></div>
+
+        <!-- Mode Toggle Switch -->
+        <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-xl border border-slate-200/90">
+          <button id="btn-mode-free" onclick="setMode('free')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5">
+            <span>⚡ Free Builder</span>
+          </button>
+          <button id="btn-mode-pedagogy" onclick="setMode('pedagogy')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5">
+            <span>🎓 Pedagogy & Audit</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Preset Picker, Prep Popover, Board View, Export/Print -->
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="preset-select" onchange="loadPreset(this.value)" aria-label="Load HK Lesson Preset"
+                class="h-8 px-2.5 text-xs font-medium bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-lg text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600 max-w-[230px] truncate">
+          <option value="blank">📄 Blank Lesson Canvas</option>
+          <option value="p4_canteen" selected>🇭🇰 P4: Cha Chaan Teng (40m · PPP)</option>
+          <option value="s1_eco">🇭🇰 S1: Green Campus (40m · Input+Task)</option>
+          <option value="s2_mystery">🇭🇰 S2: Star Ferry Mystery (70m Double)</option>
+        </select>
+
+        <!-- Prep & Materials Popover Anchor -->
+        <div class="relative">
+          <button type="button" onclick="toggleMaterialsPopover()" id="materials-pill-btn"
+                  class="h-8 px-2.5 rounded-lg text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300/90 inline-flex items-center gap-1.5 transition">
+            <span>🎒 Prep</span>
+            <span id="materials-count" class="px-1.5 py-0.2 rounded-full bg-amber-200/80 text-amber-950 text-[10px] font-bold">0</span>
+          </button>
+
+          <!-- Floating Popover -->
+          <div id="materials-popover" class="hidden absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-slate-200 p-4 z-40 space-y-2.5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <span class="text-xs font-bold text-slate-900">🎒 Staffroom Prep & Materials</span>
+              <button onclick="toggleMaterialsPopover()" class="text-slate-400 hover:text-slate-700 text-xs">✕</button>
+            </div>
+            <p class="text-[11px] text-slate-500">Auto-collected from your active timeline blocks:</p>
+            <div id="materials-checklist-items" class="flex flex-col gap-1.5 max-h-56 overflow-y-auto pane-scroll">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <button onclick="openBoardModal()"
+                class="h-8 px-3 rounded-lg text-xs font-bold bg-teal-700 hover:bg-teal-800 text-white shadow-2xs inline-flex items-center gap-1.5 transition">
+          <span>📺 Board View</span>
+        </button>
+
+        <button onclick="openExportModal()"
+                class="h-8 px-3 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white shadow-2xs inline-flex items-center gap-1.5 transition">
+          <span>📋 Copy / Print Plan</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- MAIN WORKSPACE SHELL (Collapsible Context Bar + Balanced 3-Pane Grid)   -->
+  <!-- ======================================================================= -->
+  <div class="workspace-shell w-full max-w-[1800px] mx-auto px-4 lg:px-5 pt-3 pb-4 gap-3">
+
+    <!-- COMPACT COLLAPSIBLE CONTEXT & OBJECTIVE WRAPPER -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-2xs shrink-0 overflow-hidden">
+      <!-- Slim Top Summary / Toggle Header -->
+      <div class="px-4 py-2 bg-slate-50/80 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2 min-w-0">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-800">Lesson Context & Objective</span>
+          <span id="unit-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white text-slate-700 border border-slate-200">Single Period (40m)</span>
+          <span id="bloom-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-200">Tier 3 · Communicative Production</span>
+          <span id="collapsed-summary-preview" class="hidden text-xs text-slate-500 truncate max-w-lg"></span>
+        </div>
+
+        <div class="flex items-center gap-3 no-print">
+          <!-- HK Classroom Reality Toggles -->
+          <div class="hidden md:flex items-center gap-1.5">
+            <button type="button" onclick="toggleConstraint('fixedRows')" id="pill-rows" class="px-2 py-0.5 rounded-md text-[11px] font-semibold border transition">🪑 Fixed Rows</button>
+            <button type="button" onclick="toggleConstraint('noDevices')" id="pill-devices" class="px-2 py-0.5 rounded-md text-[11px] font-semibold border transition">📵 No iPads</button>
+            <button type="button" onclick="toggleConstraint('l1Buffer')" id="pill-l1" class="px-2 py-0.5 rounded-md text-[11px] font-semibold border transition">🇭🇰 L1 Buffer</button>
+          </div>
+          <button type="button" onclick="toggleContextDrawer()" id="toggle-context-btn"
+                  class="text-xs font-semibold text-teal-700 hover:text-teal-900 px-2 py-0.5 rounded-md hover:bg-teal-50 transition">
+            Hide Context ▲
+          </button>
+        </div>
+      </div>
+
+      <!-- 2 Clean Horizontal Rows (No Awkward Wrapping) -->
+      <div id="context-body" class="p-3.5 space-y-2.5">
+        <!-- Row 1: Grade Band, Duration, Unit Role, Lesson Topic, Target Language -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
+          <div class="lg:col-span-2">
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Grade Band</label>
+            <select id="ctx-band" onchange="updateStateFromInputs()"
+                    class="w-full h-9 px-2.5 text-xs font-semibold bg-white border border-slate-300 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600">
+              <option value="P1-P3">Lower Primary (P1–P3)</option>
+              <option value="P4-P6" selected>Upper Primary (P4–P6)</option>
+              <option value="S1-S3">Junior Secondary (S1–S3)</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-2">
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Period Length (mins)</label>
+            <div class="flex items-center gap-1.5">
+              <select id="ctx-duration-preset" onchange="syncDurationPreset(this.value)"
+                      class="w-full h-9 px-2 text-xs font-semibold bg-white border border-slate-300 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600">
+                <option value="35">35 mins</option>
+                <option value="40" selected>40 mins</option>
+                <option value="45">45 mins</option>
+                <option value="50">50 mins</option>
+                <option value="60">60 mins</option>
+                <option value="70">70 mins (2x)</option>
+                <option value="80">80 mins (2x)</option>
+              </select>
+              <input id="ctx-duration-custom" type="number" min="10" max="180" value="40" oninput="syncDurationCustom(this.value)"
+                     aria-label="Custom minutes"
+                     class="w-16 h-9 px-2 text-xs font-bold text-center bg-slate-50 border border-slate-300 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600" />
+            </div>
+          </div>
+
+          <div class="lg:col-span-2">
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Unit Stage</label>
+            <select id="ctx-unit-role" onchange="updateStateFromInputs()"
+                    class="w-full h-9 px-2.5 text-xs font-semibold bg-white border border-slate-300 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600">
+              <option value="Introduce">1 · Introduce New Input</option>
+              <option value="Practice" selected>2 · Guided Practice</option>
+              <option value="Consolidate">3 · Consolidate & Apply</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-3">
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Lesson Theme / Context <code>{topic}</code></label>
+            <input id="ctx-topic" type="text" oninput="updateStateFromInputs()"
+                   placeholder="e.g., Ordering food at a cha chaan teng"
+                   class="w-full h-9 px-3 text-xs font-medium bg-white border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          </div>
+
+          <div class="lg:col-span-3">
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Target Language / Skill <code>{focus}</code></label>
+            <input id="ctx-lang" type="text" oninput="updateStateFromInputs()"
+                   placeholder="e.g., Polite requests & quantifiers"
+                   class="w-full h-9 px-3 text-xs font-medium bg-white border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          </div>
+        </div>
+
+        <!-- Row 2: 3-Slot Mager Objective Builder -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-center pt-1 border-t border-slate-100">
+          <div class="lg:col-span-2 flex items-center gap-1.5">
+            <span class="text-[11px] font-bold text-slate-600">🎯 Students will be able to:</span>
+          </div>
+
+          <div class="lg:col-span-3">
+            <select id="obj-verb" onchange="updateStateFromInputs()"
+                    class="w-full h-8 px-2.5 text-xs font-bold bg-teal-50/70 border border-teal-300 rounded-lg text-teal-950 focus:outline-none focus:ring-2 focus:ring-teal-600">
+              <optgroup label="Tier 1 · Recognition & Recall">
+                <option value="Identify|1">Identify / Recognize</option>
+                <option value="Sequence|1">Sequence / Match</option>
+              </optgroup>
+              <optgroup label="Tier 2 · Guided Processing">
+                <option value="Apply|2">Apply / Complete</option>
+                <option value="Compare|2">Compare / Distinguish</option>
+                <option value="Reconstruct|2">Reconstruct / Summarize</option>
+              </optgroup>
+              <optgroup label="Tier 3 · Communicative Production">
+                <option value="Negotiate|3" selected>Negotiate / Role-Play</option>
+                <option value="Justify|3">Evaluate / Justify</option>
+                <option value="Compose|3">Compose / Draft</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div class="lg:col-span-3">
+            <input id="obj-target" type="text" oninput="updateStateFromInputs()"
+                   placeholder="Target focus (auto-synced)"
+                   class="w-full h-8 px-2.5 text-xs font-medium bg-slate-50 border border-slate-300 rounded-lg text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          </div>
+
+          <div class="lg:col-span-4">
+            <input id="obj-criterion" type="text" oninput="updateStateFromInputs()"
+                   placeholder="Condition & success criterion (e.g., in seated pairs using a menu card)"
+                   class="w-full h-8 px-2.5 text-xs font-medium bg-slate-50 border border-slate-300 rounded-lg text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3-COLUMN WORKSPACE GRID (Independent Scroll Containers on Desktop)    -->
+    <!-- ===================================================================== -->
+    <main id="workspace-grid" class="workspace-grid-pedagogy">
+
+      <!-- =================================================================== -->
+      <!-- LEFT DOCK: Activity & Input Bank (34 Cards) + Framework Blueprints  -->
+      <!-- =================================================================== -->
+      <aside class="bg-white rounded-2xl border border-slate-200 shadow-2xs flex flex-col min-h-[480px] lg:min-h-0 overflow-hidden no-print">
+        <!-- Top Tabs -->
+        <div class="p-2.5 border-b border-slate-200 bg-slate-50/90 shrink-0 space-y-2">
+          <div class="grid grid-cols-2 gap-1 bg-slate-200/70 p-1 rounded-xl">
+            <button id="tab-lib-matrix" onclick="setLeftTab('matrix')"
+                    class="py-1.5 px-2.5 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-2xs">
+              🧱 Block Bank (34)
+            </button>
+            <button id="tab-lib-frameworks" onclick="setLeftTab('frameworks')"
+                    class="py-1.5 px-2.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900">
+              📐 Blueprints (4)
+            </button>
+          </div>
+
+          <!-- Search + Custom Block Button -->
+          <div class="flex items-center gap-1.5">
+            <input id="lib-search" type="text" oninput="setSearchQuery(this.value)"
+                   placeholder="Search video, picture, drill, roleplay..."
+                   class="flex-1 h-8 px-2.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600" />
+            <button onclick="openCustomModal()"
+                    class="h-8 px-2.5 rounded-lg bg-slate-900 hover:bg-teal-700 text-white text-xs font-bold shrink-0 transition"
+                    title="Create Custom Lesson Block">
+              + Custom
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 1: FILTERABLE ACTIVITY MATRIX -->
+        <div id="left-matrix-view" class="flex-1 flex flex-col min-h-0">
+          <!-- Stage Filter Pills + Control Continuum Filter -->
+          <div class="p-2.5 border-b border-slate-200 bg-white shrink-0 space-y-2">
+            <!-- 6 Stage Filter Pills -->
+            <div class="grid grid-cols-3 gap-1">
+              <button onclick="setStageFilter('All')" id="flt-All" class="py-1 px-1.5 rounded-lg text-[11px] font-bold bg-slate-900 text-white">All Stages</button>
+              <button onclick="setStageFilter('Pre')" id="flt-Pre" class="py-1 px-1.5 rounded-lg text-[11px] font-semibold bg-sky-50 text-sky-800 hover:bg-sky-100">Pre-Task</button>
+              <button onclick="setStageFilter('Instruction')" id="flt-Instruction" class="py-1 px-1.5 rounded-lg text-[11px] font-semibold bg-indigo-50 text-indigo-800 hover:bg-indigo-100">Instruction</button>
+              <button onclick="setStageFilter('Drill')" id="flt-Drill" class="py-1 px-1.5 rounded-lg text-[11px] font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100">Drill / Ex.</button>
+              <button onclick="setStageFilter('While')" id="flt-While" class="py-1 px-1.5 rounded-lg text-[11px] font-semibold bg-emerald-50 text-emerald-800 hover:bg-emerald-100">While-Task</button>
+              <button onclick="setStageFilter('Post')" id="flt-Post" class="py-1 px-1.5 rounded-lg text-[11px] font-semibold bg-rose-50 text-rose-800 hover:bg-rose-100">Post-Task</button>
+            </div>
+
+            <!-- 4-Tier Control Continuum Selector -->
+            <div class="grid grid-cols-4 gap-1">
+              <button onclick="setControlFilter(1)" id="ctrl-1" class="py-1 px-1 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-transparent truncate">1·Input/Ctrl</button>
+              <button onclick="setControlFilter(2)" id="ctrl-2" class="py-1 px-1 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-transparent truncate">2·Guided</button>
+              <button onclick="setControlFilter(3)" id="ctrl-3" class="py-1 px-1 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-transparent truncate">3·Comm.</button>
+              <button onclick="setControlFilter(4)" id="ctrl-4" class="py-1 px-1 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-transparent truncate">4·Free</button>
+            </div>
+          </div>
+
+          <!-- Scrollable Card List -->
+          <div id="activity-library-list" class="flex-1 overflow-y-auto pane-scroll p-3 space-y-2.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- TAB 2: FORWARD LESSON FRAMEWORKS -->
+        <div id="left-frameworks-view" class="hidden flex-1 overflow-y-auto pane-scroll p-3 space-y-2.5">
+          <div id="framework-list" class="space-y-2.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </aside>
+
+      <!-- =================================================================== -->
+      <!-- CENTER CANVAS: Pacing Bar, Unified Co-Pilot, Timeline & Bottom Boxes-->
+      <!-- =================================================================== -->
+      <section class="flex flex-col min-h-[540px] lg:min-h-0 overflow-y-auto pane-scroll pr-0.5 space-y-3.5">
+
+        <!-- Pacing & Stage Balance Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-2.5 shrink-0">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span id="pacing-total-text" class="text-lg font-extrabold tracking-tight text-slate-900">0 / 40 mins</span>
+              <span id="pacing-status-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">On Target</span>
+            </div>
+
+            <div class="flex items-center gap-2 no-print">
+              <button id="btn-split-lesson" onclick="toggleLessonSplit()"
+                      class="hidden px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 transition">
+                ✂️ Split Lesson 1 & 2
+              </button>
+              <button onclick="clearCanvas()"
+                      class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-500 hover:text-rose-700 hover:bg-rose-50 transition">
+                Clear Timeline
+              </button>
+            </div>
+          </div>
+
+          <!-- Segmented Pacing Bar -->
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex border border-slate-200/80">
+            <div id="bar-teacher" style="width: 0%" class="bg-indigo-500 transition-all duration-300"></div>
+            <div id="bar-drill" style="width: 0%" class="bg-amber-500 transition-all duration-300"></div>
+            <div id="bar-guided" style="width: 0%" class="bg-sky-500 transition-all duration-300"></div>
+            <div id="bar-student" style="width: 0%" class="bg-emerald-500 transition-all duration-300"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between text-[11px] text-slate-500 gap-2">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-indigo-500"></span>Instruction (<strong id="pct-teacher" class="text-slate-700">0</strong>m)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Drills (<strong id="pct-drill" class="text-slate-700">0</strong>m)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-sky-500"></span>Pre/Post (<strong id="pct-guided" class="text-slate-700">0</strong>m)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>While-Tasks (<strong id="pct-student" class="text-slate-700">0</strong>m)</span>
+            </div>
+            <span class="text-slate-400 hidden sm:inline">Drag cards or use ↑↓ to reorder</span>
+          </div>
+        </div>
+
+        <!-- Unified Compact Co-Pilot & Alignment Strip -->
+        <div id="unified-copilot-strip" class="bg-white rounded-2xl border border-teal-200 p-3.5 shadow-2xs space-y-2.5 shrink-0 no-print">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="copilot-heading" class="text-xs font-extrabold text-teal-900">🎓 Pedagogy & Alignment Co-Pilot</span>
+              <span id="audit-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Aligned ✓</span>
+            </div>
+            <span id="copilot-summary-msg" class="text-xs text-slate-600 truncate">Sequence matches target objective cleanly.</span>
+          </div>
+          <div id="copilot-chips-row" class="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Main Sequenced Lesson Timeline Dropzone -->
+        <div id="timeline-dropzone"
+             ondragover="handleDragOver(event)"
+             ondragleave="handleDragLeave(event)"
+             ondrop="handleDropOnTimeline(event)"
+             class="min-h-[260px] rounded-2xl border-2 border-dashed border-slate-300/90 bg-slate-100/50 p-3 space-y-3 transition-colors">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Bottom Module 1: Synced Checkpoints & Mini Formative Assessments -->
+        <div id="checkpoints-module" class="bg-white rounded-2xl border border-amber-200 shadow-2xs overflow-hidden shrink-0">
+          <div class="px-4 py-3 bg-amber-50/70 border-b border-amber-200/80 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-950">🚩 Checkpoints & Mini Formative Assessments</h3>
+              <p class="text-[11px] text-amber-800">Synced with timeline stage flags and projected during Board View.</p>
+            </div>
+            <button onclick="addCheckpointItem()" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-2xs transition no-print">
+              + Add Checkpoint
+            </button>
+          </div>
+          <div class="p-4 space-y-3">
+            <div class="flex flex-wrap items-center gap-1.5 no-print">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1">Quick Add:</span>
+              <button onclick="applyCheckpointPreset('ccq')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-200 transition">+ CCQ Form Check</button>
+              <button onclick="applyCheckpointPreset('icq')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-200 transition">+ ICQ Task Check</button>
+              <button onclick="applyCheckpointPreset('whiteboard')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-200 transition">+ Mini-Whiteboard Flash</button>
+              <button onclick="applyCheckpointPreset('exit')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-200 transition">+ 3-Item Exit Ticket</button>
+            </div>
+            <div id="checkpoint-list-editor" class="space-y-2.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Module 2: Homework & Follow-Up Extension -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden shrink-0">
+          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">🏠 Homework & Follow-Up Extension</h3>
+              <p class="text-[11px] text-slate-500">Enter your own workbook/task instructions or adopt a context-filled HK follow-up.</p>
+            </div>
+            <select id="hw-due" onchange="state.homework.due = this.value"
+                    class="h-8 px-2.5 text-xs font-semibold bg-white border border-slate-300 rounded-lg text-slate-800 focus:outline-none">
+              <option value="Next Lesson">Due: Next Lesson</option>
+              <option value="Tomorrow Morning">Due: Tomorrow Morning</option>
+              <option value="Friday / End of Week">Due: End of Week</option>
+              <option value="Optional Stretch">Optional Stretch</option>
+            </select>
+          </div>
+          <div class="p-4 space-y-3">
+            <div class="flex flex-wrap items-center gap-1.5 no-print">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1">Suggestions:</span>
+              <button onclick="adoptHomeworkPreset('workbook')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">📘 Workbook Consolidation</button>
+              <button onclick="adoptHomeworkPreset('audio')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">🎙️ 45s Voice Clip (LMS)</button>
+              <button onclick="adoptHomeworkPreset('flipped')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">🎬 Flipped Video + 2 Qs</button>
+              <button onclick="adoptHomeworkPreset('writing')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">✍️ Finalize & Polish Draft</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+              <div class="md:col-span-8">
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Homework Task & Instructions</label>
+                <textarea id="hw-task" rows="2" oninput="state.homework.task = this.value"
+                          placeholder="e.g., Complete Grammar Workbook p. 18–19 and write 3 sentences using today's target focus."
+                          class="w-full p-2.5 text-xs text-slate-800 bg-slate-50 focus:bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600 leading-relaxed"></textarea>
+              </div>
+              <div class="md:col-span-4">
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Home Scaffold / Support</label>
+                <textarea id="hw-support" rows="2" oninput="state.homework.support = this.value"
+                          placeholder="e.g., Refer to the sentence-starter strip glued in your notebook."
+                          class="w-full p-2.5 text-xs text-slate-800 bg-slate-50 focus:bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600 leading-relaxed"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- RIGHT DOCK: HK Scaffolding Troubleshooting & Fade Co-Pilot          -->
+      <!-- =================================================================== -->
+      <aside id="right-pane" class="bg-white rounded-2xl border border-slate-200 shadow-2xs flex flex-col min-h-[480px] lg:min-h-0 overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-200 bg-slate-50/90 shrink-0">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-rose-800">🛟 HK Scaffolding Co-Pilot</span>
+            <span id="scaff-band-tag" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-50 text-rose-800 border border-rose-200">P4–P6</span>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-0.5">Contingent micro-scaffolds & fade levers per stage.</p>
+        </div>
+        <div id="scaffolding-list" class="flex-1 overflow-y-auto pane-scroll p-3.5 space-y-3">
+          <!-- Populated by JS -->
+        </div>
+      </aside>
+
+    </main>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 1: 3-ZONE CLASSROOM BOARD / PROJECTOR VIEW                        -->
+  <!-- ======================================================================= -->
+  <div id="board-modal" class="fixed inset-0 z-50 hidden bg-slate-950 text-white flex flex-col no-print">
+    <!-- Top Control Bar -->
+    <div class="px-5 py-3 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <span class="px-2.5 py-1 rounded-lg bg-teal-600 text-white text-xs font-bold tracking-wide shrink-0">📺 CLASSROOM BOARD</span>
+        <span id="board-context-title" class="text-sm font-semibold text-slate-300 truncate">HK P4–P6 · English Lesson</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="stepBoardStage(-1)" id="board-prev-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 disabled:opacity-40">← Prev</button>
+        <span id="board-stage-counter" class="text-xs font-mono font-bold text-teal-400 px-2">Stage 1 / 1</span>
+        <button onclick="stepBoardStage(1)" id="board-next-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 disabled:opacity-40">Next →</button>
+        <button onclick="closeBoardModal()" class="ml-2 px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">✕ Exit</button>
+      </div>
+    </div>
+
+    <!-- 3-Zone Whiteboard Layout -->
+    <div class="flex-1 overflow-y-auto p-4 lg:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 max-w-[1720px] w-full mx-auto">
+      <!-- Zone 1: Lesson Goal & "I Can" Criteria -->
+      <div class="lg:col-span-3 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-5">
+        <div class="space-y-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-widest text-teal-400">🎯 Today's Lesson Goal</span>
+            <p id="board-goal-text" class="mt-2 font-serif text-lg lg:text-xl text-white leading-snug"></p>
+          </div>
+          <div class="pt-4 border-t border-slate-800">
+            <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-400">✅ "I Can" Success Criteria</span>
+            <ul id="board-ican-list" class="mt-2.5 space-y-2 text-sm text-slate-200 leading-relaxed"></ul>
+          </div>
+        </div>
+        <div class="pt-4 border-t border-slate-800">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-amber-400">🔑 Target Language Focus</span>
+          <p id="board-lang-focus" class="mt-1.5 text-sm font-medium text-amber-200 bg-amber-950/60 border border-amber-800/70 rounded-xl p-3 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- Zone 2: Active Stage Instructions -->
+      <div class="lg:col-span-6 bg-white text-slate-900 rounded-2xl p-6 lg:p-8 shadow-2xl flex flex-col justify-between">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200">
+            <div class="flex items-center gap-2">
+              <span id="board-stage-badge" class="px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-900">While-Task</span>
+              <span id="board-pattern-badge" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">👥 S↔S</span>
+            </div>
+            <span id="board-stage-mins" class="text-sm font-mono font-bold text-slate-500">15 mins</span>
+          </div>
+
+          <h2 id="board-stage-title" class="mt-5 text-2xl lg:text-3xl font-extrabold tracking-tight text-slate-900 leading-tight"></h2>
+
+          <div class="mt-5 p-5 rounded-2xl bg-slate-50 border border-slate-200">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">📋 Instructions & Focus:</span>
+            <p id="board-stage-instructions" class="mt-2 text-lg lg:text-xl text-slate-800 leading-relaxed font-medium"></p>
+          </div>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-slate-200">
+          <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Lesson Roadmap (Click any stage):</span>
+          <div id="board-roadmap-pills" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Zone 3: Live Countdown Timer, Active Checkpoint & Homework -->
+      <div class="lg:col-span-3 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-5">
+        <div class="text-center space-y-3">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-sky-400">⏱️ Stage Timer</span>
+          <div id="board-timer-display" class="py-5 px-4 rounded-2xl bg-slate-950 border border-slate-800 font-mono text-5xl font-bold tracking-tight text-white">08:00</div>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="toggleBoardTimer()" id="board-timer-toggle" class="col-span-2 py-2.5 px-3 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold transition">▶ Start</button>
+            <button onclick="resetBoardTimer()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">↺ Reset</button>
+          </div>
+          <div class="flex justify-center gap-2">
+            <button onclick="adjustBoardTimer(-60)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-slate-300">-1m</button>
+            <button onclick="adjustBoardTimer(60)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-slate-300">+1m</button>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-amber-950/50 border border-amber-700/70 space-y-1.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">🚩 Checkpoint Prompt</span>
+            <span id="board-chk-anchor" class="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-900 text-amber-200">Active</span>
+          </div>
+          <p id="board-chk-text" class="text-sm text-amber-100 leading-relaxed"></p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">🏠 Homework Reminder</span>
+          <p id="board-hw-text" class="mt-1 text-xs text-slate-200 leading-relaxed line-clamp-3"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 2: FORMATTED LESSON PLAN EXPORT & PRINT                           -->
+  <!-- ======================================================================= -->
+  <div id="export-modal" class="fixed inset-0 z-50 hidden bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Formatted HK Lesson Plan Export</h3>
+          <p class="text-xs text-slate-500">Includes Objectives, Prep Materials, Timed Sequence, Checkpoints, Homework & Scaffolds.</p>
+        </div>
+        <button onclick="closeExportModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60">✕</button>
+      </div>
+      <div class="p-6 overflow-y-auto flex-1 pane-scroll">
+        <pre id="export-preview-text" class="whitespace-pre-wrap font-mono text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-xl p-4 leading-relaxed"></pre>
+      </div>
+      <div class="px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2">
+        <button onclick="closeExportModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-200/60 rounded-xl">Close</button>
+        <button onclick="copyExportTextFromModal()" class="px-4 py-2 text-xs font-bold bg-teal-700 hover:bg-teal-800 text-white rounded-xl shadow-2xs">📋 Copy to Clipboard</button>
+        <button onclick="window.print()" class="px-4 py-2 text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white rounded-xl shadow-2xs">🖨️ Print Plan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 3: CREATE CUSTOM BLOCK                                            -->
+  <!-- ======================================================================= -->
+  <div id="custom-modal" class="fixed inset-0 z-50 hidden bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Create Custom Lesson Block</h3>
+          <p class="text-xs text-slate-500">Supports <code>{topic}</code> and <code>{focus}</code> dynamic placeholders.</p>
+        </div>
+        <button onclick="closeCustomModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60">✕</button>
+      </div>
+      <form id="custom-form" onsubmit="handleCreateCustom(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Block Title *</label>
+          <input id="cust-title" type="text" required placeholder="e.g., Explicit Grammar Explanation: {focus}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Stage Type</label>
+            <select id="cust-stage" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
+              <option value="Pre">Pre-Task (Sky)</option>
+              <option value="Instruction">Instruction / Input (Indigo)</option>
+              <option value="Drill">Controlled Drill / Ex. (Amber)</option>
+              <option value="While" selected>While-Task (Emerald)</option>
+              <option value="Post">Post-Task (Rose)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Control Continuum</label>
+            <select id="cust-control" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
+              <option value="1">1 · Input / Controlled</option>
+              <option value="2" selected>2 · Guided (Scaffolded)</option>
+              <option value="3">3 · Communicative</option>
+              <option value="4">4 · Free / Open</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Minutes</label>
+            <input id="cust-mins" type="number" min="1" max="45" value="8" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Interaction</label>
+            <select id="cust-pattern" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
+              <option value="T→C">T→C (Class)</option>
+              <option value="S↔S" selected>S↔S (Pairs)</option>
+              <option value="S-S-S">S-S-S (Groups)</option>
+              <option value="Ind">Ind (Solo)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Materials</label>
+            <input id="cust-materials" type="text" placeholder="e.g., Slides, Handout" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Steps & Teacher Notes</label>
+          <textarea id="cust-desc" rows="3" placeholder="Describe teacher & student steps for {topic} using {focus}..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600"></textarea>
+        </div>
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeCustomModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-sm font-bold bg-teal-700 hover:bg-teal-800 text-white rounded-xl shadow-xs">Add to Timeline</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT ENGINE                                                       -->
+  <!-- ======================================================================= -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. HARMONIOUS STAGE COLOR PALETTE & CONTROL CONTINUUM METADATA
+    // -------------------------------------------------------------------------
+    const STAGE_META = {
+      Pre: {
+        label: 'Pre-Task',
+        badge: 'bg-sky-50 text-sky-800 border-sky-200',
+        accentBorder: 'border-l-4 border-l-sky-500',
+        bucket: 'guided'
+      },
+      Instruction: {
+        label: 'Instruction / Input',
+        badge: 'bg-indigo-50 text-indigo-800 border-indigo-200',
+        accentBorder: 'border-l-4 border-l-indigo-500',
+        bucket: 'teacher'
+      },
+      Drill: {
+        label: 'Controlled Drill / Ex.',
+        badge: 'bg-amber-50 text-amber-800 border-amber-200',
+        accentBorder: 'border-l-4 border-l-amber-500',
+        bucket: 'drill'
+      },
+      While: {
+        label: 'While-Task',
+        badge: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+        accentBorder: 'border-l-4 border-l-emerald-500',
+        bucket: 'student'
+      },
+      Post: {
+        label: 'Post-Task',
+        badge: 'bg-rose-50 text-rose-800 border-rose-200',
+        accentBorder: 'border-l-4 border-l-rose-500',
+        bucket: 'guided'
+      }
+    };
+
+    const CONTROL_META = {
+      1: { label: '1 · Input / Controlled', short: 'Controlled', badge: 'bg-slate-100 text-slate-700 border-slate-200' },
+      2: { label: '2 · Guided', short: 'Guided', badge: 'bg-teal-50 text-teal-800 border-teal-200' },
+      3: { label: '3 · Communicative', short: 'Communicative', badge: 'bg-cyan-50 text-cyan-800 border-cyan-200' },
+      4: { label: '4 · Free / Open', short: 'Free / Open', badge: 'bg-purple-50 text-purple-800 border-purple-200' }
+    };
+
+    const ANCHOR_LABELS = {
+      Pre: 'After Pre-Task',
+      Instruction: 'After Instruction',
+      Drill: 'After Controlled Drill',
+      While: 'After While-Task',
+      Post: 'End of Lesson'
+    };
+
+    // -------------------------------------------------------------------------
+    // 2. 34-CARD HONG KONG P1–S3 LIBRARY ({topic} & {focus} INTERPOLATED)
+    // -------------------------------------------------------------------------
+    const ACTIVITY_LIBRARY = [
+      // INSTRUCTION / INPUT (5)
+      {
+        id: 'inst_explicit_grammar',
+        title: 'Explicit Form & Meaning Presentation ("I Do")',
+        stage: 'Instruction',
+        control: 1,
+        bloomTier: 1,
+        mins: 8,
+        pattern: 'T→C',
+        materials: ['Projector / Board Slides', 'Color Whiteboard Markers'],
+        desc: 'Teacher presents 2 contextualized examples on {topic}, color-codes {focus} on the board, contrasts common HK learner slips, and checks meaning with 2 CCQs.',
+        theory: 'Explicit Instruction & Schmidt’s Noticing Hypothesis',
+        theoryNote: 'Color-coding form-meaning mappings reduces ambiguity for HK learners preparing for accuracy-focused assessments.',
+        scaffold: {
+          redFlag: 'Students copy board notes mechanically without grasping when to use {focus}.',
+          fix: 'Draw a timeline or comparison table on the board and ask 2 binary Concept Checking Questions (CCQs) before writing.',
+          fade: 'Have students complete the 3rd example on the board before revealing the rule.'
+        }
+      },
+      {
+        id: 'inst_board_thinkaloud',
+        title: 'Interactive Board Modeling & Teacher Think-Aloud',
+        stage: 'Instruction',
+        control: 1,
+        bloomTier: 2,
+        mins: 7,
+        pattern: 'T→C',
+        materials: ['Visualizer / Document Camera', 'Model Sample Sheet'],
+        desc: 'Teacher models a reading/writing strategy for {topic} live on the visualizer while verbalizing how to apply {focus} step by step.',
+        theory: 'Vygotsky’s Cognitive Apprenticeship & Worked-Example Effect',
+        theoryNote: 'Making expert thinking visible lowers extraneous cognitive load before students attempt solo or pair work.',
+        scaffold: {
+          redFlag: 'Attention drifts during a 7-minute teacher monologue in a large class.',
+          fix: 'Pause mid-model twice to ask desk partners: "Which option for {focus} fits next—A or B?"',
+          fade: 'Co-construct the next sentence with student volunteers ("We Do").'
+        }
+      },
+      {
+        id: 'inst_video_clip',
+        title: 'Short Video / Animation Viewing with Guiding Questions',
+        stage: 'Instruction',
+        control: 1,
+        bloomTier: 2,
+        mins: 8,
+        pattern: 'T→C / S↔S',
+        materials: ['Short Video Clip (90s)', 'Projector & Speakers', '3-Box Viewing Guide'],
+        desc: 'Play a 90-second video clip connected to {topic}. View 1: gist check; View 2: spot 3 instances of {focus} or character reactions.',
+        theory: 'Mayer’s Multimedia Learning & Dual Coding Theory',
+        theoryNote: 'Authentic audiovisual context anchors prosody, facial cues, and register far better than isolated textbook sentences.',
+        scaffold: {
+          redFlag: 'Students get absorbed in watching the video and forget to listen for {focus}.',
+          fix: 'Give a 3-box "Watch & Tick" table before pressing play and turn on English captions on View 2.',
+          fade: 'Pause right before the ending and have pairs predict the final line in English.'
+        }
+      },
+      {
+        id: 'inst_picture_prompt',
+        title: 'Picture-Prompt Storytelling & Vocabulary Elicitation',
+        stage: 'Instruction',
+        control: 2,
+        bloomTier: 2,
+        mins: 7,
+        pattern: 'T→C',
+        materials: ['High-Res Scene Photo / 3-Panel Picture', 'Projector / Board'],
+        desc: 'Project a rich visual scene related to {topic}. Elicit nouns, verbs, and expressions onto a live board word-web to prime {focus}.',
+        theory: 'Paivio’s Dual Coding & Schema Activation',
+        theoryNote: 'Every student can contribute an observation regardless of reading level, building a shared class lexicon on the board.',
+        scaffold: {
+          redFlag: 'Students only shout single basic nouns without connected phrasing.',
+          fix: 'Prompt with "Zoom-In" questions ("What is happening? Why?") and upgrade words on the board.',
+          fade: 'Pairs build 2 full sentences orally using {focus} and words from the board web.'
+        }
+      },
+      {
+        id: 'inst_phonics_prosody',
+        title: 'Phonics, Word Stress & Intonation Modeling',
+        stage: 'Instruction',
+        control: 1,
+        bloomTier: 1,
+        mins: 6,
+        pattern: 'T→C',
+        materials: ['Pronunciation / Minimal Pair Slide'],
+        desc: 'Isolate tricky consonant clusters, word stress, or rising/falling intonation needed for {topic} and {focus} using hand-gestures and minimal pairs.',
+        theory: 'Articulatory Phonology & Noticing',
+        theoryNote: 'Addresses specific Cantonese-to-English phonological transfer challenges clearly and playfully.',
+        scaffold: {
+          redFlag: 'Students drop final consonants or use flat syllable-timed stress.',
+          fix: 'Tap desk syllables or use finger gesture checks to distinguish endings.',
+          fade: 'Pairs test each other on 4 target phrases from {topic}.'
+        }
+      },
+
+      // CONTROLLED DRILLS & EXERCISES (5)
+      {
+        id: 'drill_textbook_gapfill',
+        title: 'Textbook Grammar / Structure Gap-Fill Exercise',
+        stage: 'Drill',
+        control: 1,
+        bloomTier: 1,
+        mins: 9,
+        pattern: 'Ind → S↔S',
+        materials: ['Textbook / Grammar Worksheet', 'Answer Key Slide'],
+        desc: 'Students complete a structured 8–10 item exercise on {topic} practicing {focus}, followed by a 2-minute partner justification check.',
+        theory: 'Skill Acquisition Theory (Declarative → Procedural)',
+        theoryNote: 'Builds morphological accuracy and exam readiness while the partner check forces learners to articulate grammar rules.',
+        scaffold: {
+          redFlag: 'Students guess forms blindly without checking sentence clues.',
+          fix: 'Require students to circle context clues in every item before writing {focus}.',
+          fade: 'Remove the word bank for the final 2 challenge items.'
+        }
+      },
+      {
+        id: 'drill_substitution',
+        title: 'Row-by-Row Oral Substitution & Transformation Drill',
+        stage: 'Drill',
+        control: 1,
+        bloomTier: 1,
+        mins: 7,
+        pattern: 'T→C / S↔S',
+        materials: ['Cue-Card / Picture Flash Slides'],
+        desc: 'Display a core sentence frame for {focus}; flash new {topic} picture/word cues every 15 seconds so rows or pairs transform the sentence orally.',
+        theory: 'Automatization & Working Memory Chunking',
+        theoryNote: 'High-repetition oral manipulation builds syntactic fluency without requiring students to leave their seats.',
+        scaffold: {
+          redFlag: 'Slower learners fall behind when prompt cards switch too quickly.',
+          fix: 'Keep the base frame visible in bold and highlight only the swappable slot in teal.',
+          fade: 'Turn off the base frame on the final 4 prompts so pairs generate from memory.'
+        }
+      },
+      {
+        id: 'drill_unscramble',
+        title: 'Sentence Unscrambling & Punctuation Drill',
+        stage: 'Drill',
+        control: 1,
+        bloomTier: 1,
+        mins: 8,
+        pattern: 'S↔S',
+        materials: ['Jumbled Sentence Worksheet / Strips'],
+        desc: 'Pairs reorder 6 jumbled word sets about {topic} into accurate sentences demonstrating {focus} with proper capitalization and punctuation.',
+        theory: 'Syntactic Awareness & Focus on Form',
+        theoryNote: 'Sharpens word-order intuition in a low-stakes puzzle format before open writing.',
+        scaffold: {
+          redFlag: 'Students misplace modifiers or forget comma placement.',
+          fix: 'Color-code the subject chunk and verb chunk in the first 2 items.',
+          fade: 'Include 1 "extra distractor word" in item 6 that pairs must spot and cross out.'
+        }
+      },
+      {
+        id: 'drill_listening_cloze',
+        title: 'Listening Cloze & Dictation Spot-Check',
+        stage: 'Drill',
+        control: 1,
+        bloomTier: 1,
+        mins: 8,
+        pattern: 'Ind',
+        materials: ['Audio Track & Speakers', 'Listening Cloze Sheet'],
+        desc: 'Play a short audio passage on {topic} twice while students fill missing phrases targeting {focus} and spell key terms accurately.',
+        theory: 'Bottom-Up Auditory Processing & Orthographic Mapping',
+        theoryNote: 'Trains ears to catch unstressed function words and grammatical endings in connected speech.',
+        scaffold: {
+          redFlag: 'Students panic if they miss one word and stop listening to the rest.',
+          fix: 'Provide first-letter hints for multi-syllable words and pause briefly between paragraphs.',
+          fade: 'Have pairs compare spellings and self-correct against the projected transcript.'
+        }
+      },
+      {
+        id: 'drill_reading_mcq',
+        title: 'Reading Comprehension MCQ & True/False Evidence Check',
+        stage: 'Drill',
+        control: 2,
+        bloomTier: 2,
+        mins: 10,
+        pattern: 'Ind → S↔S',
+        materials: ['Reading Passage Handout', 'Highlighters'],
+        desc: 'Students answer 4–5 comprehension questions on a {topic} passage and underline exact line numbers proving each answer and use of {focus}.',
+        theory: 'Metacognitive Reading Monitoring & Evidence-Based Inference',
+        theoryNote: 'Prevents random guessing by requiring textual line citations for every answer.',
+        scaffold: {
+          redFlag: 'Students confuse "False" with "Not Given" or misidentify pronoun referents.',
+          fix: 'Model drawing an arrow from a pronoun back to its noun in Question 1.',
+          fade: 'Pairs debate any item where they marked different line numbers.'
+        }
+      },
+
+      // PRE-TASKS (6)
+      {
+        id: 'pre_choral_drill',
+        title: 'Choral & Row-by-Row Jazz Chant Warm-Up',
+        stage: 'Pre',
+        control: 1,
+        bloomTier: 1,
+        mins: 5,
+        pattern: 'T→C',
+        materials: ['Chant Rhythm Slide'],
+        desc: 'Chant target rhythm and key phrases for {topic} and {focus} whole-class, then left rows vs. right rows to energize the room.',
+        theory: 'Sweller’s Cognitive Load Theory (Chunking)',
+        theoryNote: 'Automates phonological chunks before working memory is taxed by meaning negotiation.',
+        scaffold: {
+          redFlag: 'Older students mumble self-consciously during whole-class repetition.',
+          fix: 'Use a brisk 4-beat clap or "Whisper → Normal → Newsreader voice" contrast.',
+          fade: 'Drop teacher voice on round 3 so students sustain the chant solo.'
+        }
+      },
+      {
+        id: 'pre_pic_match',
+        title: 'Visual Anchor & Word-Card Matching',
+        stage: 'Pre',
+        control: 1,
+        bloomTier: 1,
+        mins: 6,
+        pattern: 'S↔S',
+        materials: ['Visual-Word Matching Handout'],
+        desc: 'Pairs match 6–8 key vocabulary items for {topic} to visual prompts on screen/handout to prime {focus}.',
+        theory: 'Paivio’s Dual Coding Theory',
+        theoryNote: 'Creates dual visual-verbal retrieval pathways and avoids slow dictionary lookups.',
+        scaffold: {
+          redFlag: 'Weaker learners stall on unfamiliar vocabulary.',
+          fix: 'Pre-highlight 2 familiar anchor items and allow a 30-second Cantonese partner check.',
+          fade: 'Hide word labels on screen and elicit items purely from the pictures.'
+        }
+      },
+      {
+        id: 'pre_scrambled_strips',
+        title: 'Scrambled Dialogue / Sequence Strips',
+        stage: 'Pre',
+        control: 2,
+        bloomTier: 2,
+        mins: 6,
+        pattern: 'S↔S',
+        materials: ['Cut-Up Dialogue Strips (1 set/pair)'],
+        desc: 'Pairs reorder 5 cut-up or numbered lines on {topic} to uncover natural turn-taking and examples of {focus}.',
+        theory: 'Genre Pedagogy (Text Deconstruction)',
+        theoryNote: 'Exposes macro-structure and functional openers before learners generate their own turns.',
+        scaffold: {
+          redFlag: 'Students guess randomly without noticing pronoun or connective clues.',
+          fix: 'Star Line 1 and underline cohesive clues.',
+          fade: 'Blank out the final response for pairs to complete using {focus}.'
+        }
+      },
+      {
+        id: 'pre_fishbowl_demo',
+        title: 'Model Fishbowl Demo + Question Frame Strip',
+        stage: 'Pre',
+        control: 2,
+        bloomTier: 2,
+        mins: 6,
+        pattern: 'T→C',
+        materials: ['Desk Sentence-Starter Strip'],
+        desc: 'Teacher and one student act out 2 live turns on {topic} at the front while the class listens for {focus}.',
+        theory: 'Bandura’s Social Modeling & Willis’s Pre-Task Priming',
+        theoryNote: 'Eliminates multi-step instruction confusion in a 38-student room by showing the exact end-product.',
+        scaffold: {
+          redFlag: 'Students watch passively without noticing {focus}.',
+          fix: 'Give an active listening task: "Raise 1 finger each time you hear {focus}."',
+          fade: 'Have two students model a second turn with a fresh prompt.'
+        }
+      },
+      {
+        id: 'pre_l1_brainstorm',
+        title: 'Bounded L1-to-L2 Pair Brainstorm',
+        stage: 'Pre',
+        control: 3,
+        bloomTier: 2,
+        mins: 5,
+        pattern: 'S↔S',
+        materials: ['Mini-Whiteboards & Markers', 'Countdown Timer'],
+        desc: '2 minutes to brainstorm {topic} ideas in Cantonese/English with desk partner, followed by 3 minutes mapping English phrases for {focus}.',
+        theory: 'García & Li’s Pedagogical Translanguaging',
+        theoryNote: 'Lowers affective filter and unlocks richer ideas before enforcing English-only task execution.',
+        scaffold: {
+          redFlag: 'Pairs stay in Cantonese beyond the 2-minute chime.',
+          fix: 'Run a visible countdown timer and require 3 English keywords on mini-whiteboards before sharing.',
+          fade: 'Transition to an English-only reporting round using starter stems.'
+        }
+      },
+      {
+        id: 'pre_open_schema',
+        title: 'Open Hook Poll ("Would You Rather / Stand & Vote")',
+        stage: 'Pre',
+        control: 4,
+        bloomTier: 3,
+        mins: 5,
+        pattern: 'T→C',
+        materials: ['Dilemma Poll Slide'],
+        desc: 'Present a relatable dilemma on {topic}; students signal choice (1 or 2 fingers) and volunteer reasons using {focus}.',
+        theory: 'Schema Theory & Krashen’s Affective Filter',
+        theoryNote: 'Activates background knowledge and sparks genuine communicative curiosity.',
+        scaffold: {
+          redFlag: 'Only the same 2–3 vocal students raise hands.',
+          fix: 'Insert a 30-second "Tell your desk partner WHY before I call on anyone" buffer.',
+          fade: 'Ask a student to nominate the next speaker from another row.'
+        }
+      },
+
+      // WHILE-TASKS (12)
+      {
+        id: 'while_pic_caption',
+        title: 'Picture Prompt Captioning & Speech-Bubble Dialogue',
+        stage: 'While',
+        control: 2,
+        bloomTier: 2,
+        mins: 12,
+        pattern: 'S↔S',
+        materials: ['2-Panel Comic / Photo Handout'],
+        desc: 'Pairs receive a 2-panel scene related to {topic} and write matching captions and speech bubbles applying {focus}.',
+        theory: 'Dual Coding & Situated Meaning-Making',
+        theoryNote: 'Visual constraints focus grammar choices tightly while sparking playful creativity across ability levels.',
+        scaffold: {
+          redFlag: 'Pairs write overly simplistic 2-word captions.',
+          fix: 'Require each speech bubble to include at least 1 clear example of {focus}.',
+          fade: 'Swap completed picture sheets with the behind pair to vote on the best caption.'
+        }
+      },
+      {
+        id: 'while_video_reaction',
+        title: 'Freeze-Frame Video Prediction & Reaction Log',
+        stage: 'While',
+        control: 3,
+        bloomTier: 3,
+        mins: 14,
+        pattern: 'S↔S',
+        materials: ['Cliffhanger Video Clip', 'Reaction Log Sheet'],
+        desc: 'Play a short clip on {topic} pausing at 2 cliffhanger freeze-frames; pairs discuss and write predictions/advice using {focus} before watching the reveal.',
+        theory: 'Swain’s Output Hypothesis & Predictive Comprehension',
+        theoryNote: 'Creates an immediate information gap where learners test their language against the video outcome.',
+        scaffold: {
+          redFlag: 'Pairs whisper in Cantonese during the freeze-frame pause.',
+          fix: 'Display 2 starter stems on screen incorporating {focus}.',
+          fade: 'Have pairs summarize the twist in 2 sentences after the ending.'
+        }
+      },
+      {
+        id: 'while_flow_map',
+        title: 'Graphic Organizer Story / Process Mapping',
+        stage: 'While',
+        control: 2,
+        bloomTier: 2,
+        mins: 14,
+        pattern: 'S↔S',
+        materials: ['Graphic Organizer Worksheet', 'Reading/Audio Text'],
+        desc: 'While reading or listening about {topic}, pairs populate a Cause-Effect or Timeline flow map highlighting {focus}.',
+        theory: 'Sweller’s Cognitive Load Theory & Dual Coding',
+        theoryNote: 'Externalizes text macro-structure visually so learners process relationships rather than decoding word-by-word.',
+        scaffold: {
+          redFlag: 'Lower primary pupils spend too long copying full sentences into tiny boxes.',
+          fix: 'Provide lettered event cards (A–E) or allow 3-word note-form entries.',
+          fade: 'Pairs cover the text and retell the sequence using only their flow map.'
+        }
+      },
+      {
+        id: 'while_sentence_combine',
+        title: 'Sentence-Combining & Upgrading Workshop',
+        stage: 'While',
+        control: 2,
+        bloomTier: 2,
+        mins: 14,
+        pattern: 'S↔S',
+        materials: ['Kernel Sentence Worksheet', 'Mini-Whiteboards'],
+        desc: 'Pairs merge short choppy sentences about {topic} into cohesive complex sentences using {focus}.',
+        theory: 'Focus on Form & Worked-Example Effect',
+        theoryNote: 'Builds syntactic maturity directly applicable to HK TSA & school composition.',
+        scaffold: {
+          redFlag: 'Comma splices and run-on sentences appear when combining clauses.',
+          fix: 'Provide color-coded "glue bridge" cards showing exact punctuation for {focus}.',
+          fade: 'Have pairs write one original kernel pair for their neighbors to combine.'
+        }
+      },
+      {
+        id: 'while_genre_deconstruct',
+        title: 'Model Text Deconstruction & Joint Writing',
+        stage: 'While',
+        control: 2,
+        bloomTier: 3,
+        mins: 18,
+        pattern: 'T→C / S↔S',
+        materials: ['Annotated Model Text', 'Writing Frame Handout'],
+        desc: 'Color-code a model text on {topic} for structure and {focus}, co-write Para 1 together, then pairs draft Para 2.',
+        theory: 'Rose & Martin’s Genre Pedagogy (Teaching-Learning Cycle)',
+        theoryNote: 'Bridges reading to writing via Gradual Release of Responsibility (I Do → We Do → You Do).',
+        scaffold: {
+          redFlag: 'Weaker writers copy the model text almost verbatim.',
+          fix: 'Supply a Substitution Frame with bold structural stems and [bracketed content slots].',
+          fade: 'Remove the substitution frame for the concluding paragraph.'
+        }
+      },
+      {
+        id: 'while_infogap',
+        title: 'Seated Information-Gap Grid (Shielded Pairs)',
+        stage: 'While',
+        control: 3,
+        bloomTier: 3,
+        mins: 15,
+        pattern: 'S↔S',
+        materials: ['Info-Gap Worksheet A & B', 'Folder Shields'],
+        desc: 'Partner A and Partner B hold complementary grids on {topic} and ask targeted questions using {focus} to complete missing slots.',
+        theory: 'Long’s Interaction Hypothesis & Swain’s Output Hypothesis',
+        theoryNote: 'Creates an authentic need to negotiate meaning and self-repair within fixed HK classroom rows.',
+        scaffold: {
+          redFlag: 'Students peek at their partner’s sheet or point silently.',
+          fix: 'Enforce upright folder shields between desks and tape a 3-question lifeline strip to the desk.',
+          fade: 'Add 2 unscripted follow-up questions on the back.'
+        }
+      },
+      {
+        id: 'while_jigsaw',
+        title: 'Jigsaw Reading Trio (Expert → Home Share)',
+        stage: 'While',
+        control: 3,
+        bloomTier: 3,
+        mins: 18,
+        pattern: 'S-S-S',
+        materials: ['Split Jigsaw Texts (A/B/C)', 'Shared Summary Table'],
+        desc: 'A 3-part passage on {topic} is split across Trios (A, B, C). Each reads one section, then explains it orally using {focus} to fill a shared table.',
+        theory: 'Aronson’s Jigsaw Cooperative Learning & Swain’s Output',
+        theoryNote: 'Ensures individual accountability and authentic peer-to-peer oral summarizing.',
+        scaffold: {
+          redFlag: 'Struggling readers misread their paragraph and pass incomplete info.',
+          fix: 'Run a 4-minute "Expert A/B/C huddle" with 2 guiding margin questions before returning to trios.',
+          fade: 'Require home trios to synthesize a joint recommendation based on all 3 texts.'
+        }
+      },
+      {
+        id: 'while_dictogloss',
+        title: 'Dictogloss (Collaborative Text Reconstruction)',
+        stage: 'While',
+        control: 3,
+        bloomTier: 2,
+        mins: 16,
+        pattern: 'S↔S',
+        materials: ['Short Teacher Passage (70w)', '4-Box Keyword Grid'],
+        desc: 'Teacher reads a short 70-word text on {topic} twice at natural speed; students jot keywords only, then reconstruct a grammatical version using {focus}.',
+        theory: 'Swain’s Output Hypothesis & Schmidt’s Noticing',
+        theoryNote: 'Pushes learners to pool grammatical knowledge while reconstructing meaning.',
+        scaffold: {
+          redFlag: 'Students try to transcribe full sentences during listening and panic.',
+          fix: 'Enforce "pens down" on Reading 1 and give a 4-box keyword grid for Reading 2.',
+          fade: 'Project the original text afterward so pairs self-audit their grammar gaps.'
+        }
+      },
+      {
+        id: 'while_row_bingo',
+        title: 'Find Someone Who... (6-Neighbor Zone Mingle)',
+        stage: 'While',
+        control: 3,
+        bloomTier: 2,
+        mins: 12,
+        pattern: 'S↔S',
+        materials: ['3×3 Bingo Survey Grid'],
+        desc: 'Students interview 5 peers within a 6-neighbor zone (front, back, left, right, diagonals) about {topic} using {focus}.',
+        theory: 'Communicative Language Teaching (CLT)',
+        theoryNote: 'Delivers high-repetition communicative practice without congesting narrow HK classroom aisles.',
+        scaffold: {
+          redFlag: 'Students thrust worksheets for signatures without asking full questions.',
+          fix: 'Ban handing over pens—students must write their peer’s name themselves after hearing a full answer.',
+          fade: 'Require one follow-up detail in each bingo box.'
+        }
+      },
+      {
+        id: 'while_consensus_9',
+        title: 'Consensus Ranking ("Diamond 9" / Priority Decision)',
+        stage: 'While',
+        control: 4,
+        bloomTier: 3,
+        mins: 18,
+        pattern: 'S-S-S',
+        materials: ['Diamond-9 Option Cards / Sheet'],
+        desc: 'Front pair turns around to back pair (groups of 4) to rank 6–9 options for {topic} and justify a Top 3 using {focus}.',
+        theory: 'Vygotsky’s ZPD (Peer Mediation) & Willis’s TBLT',
+        theoryNote: 'Generates rich persuasive reasoning around a tangible decision.',
+        scaffold: {
+          redFlag: 'One fluent student dominates while three group members stay quiet.',
+          fix: 'Assign 4 micro-roles (Timekeeper, Reason-Checker, Recorder, Presenter) and require every voice in the pitch.',
+          fade: 'Introduce a sudden constraint card in the final 3 minutes.'
+        }
+      },
+      {
+        id: 'while_roleplay_twist',
+        title: 'Role-Play with Mid-Task Complication Card',
+        stage: 'While',
+        control: 4,
+        bloomTier: 3,
+        mins: 16,
+        pattern: 'S↔S',
+        materials: ['Role Cards A/B', 'Surprise Twist Cards'],
+        desc: 'Pairs act out a realistic {topic} scenario applying {focus}, then flip a surprise Twist Card mid-dialogue requiring spontaneous adaptation.',
+        theory: 'Willis’s TBLT (Spontaneous Meaning Negotiation)',
+        theoryNote: 'Prevents robotic textbook memorization by forcing genuine improvisation under a realistic constraint.',
+        scaffold: {
+          redFlag: 'Pairs freeze completely when the Twist Card appears.',
+          fix: 'Display a 4-phrase "Recovery Bank" on screen.',
+          fade: 'Have pairs swap roles and draw a brand-new Twist Card without the screen prompt.'
+        }
+      },
+      {
+        id: 'while_story_chain',
+        title: '4-Panel Comic Climax & Narrative Drafting',
+        stage: 'While',
+        control: 4,
+        bloomTier: 3,
+        mins: 18,
+        pattern: 'S↔S',
+        materials: ['4-Panel Blank-Climax Comic Sheet'],
+        desc: 'Pairs receive a 4-panel comic strip on {topic} where Panel 3 is blank; they sketch the turning point and draft 5–6 sentences using {focus}.',
+        theory: 'EDB Language Arts & Dual Coding Theory',
+        theoryNote: 'Visual storyboarding scaffolds plot tension and dialogue before committing sentences to paper.',
+        scaffold: {
+          redFlag: 'Narratives flatten into repetitive "Then... then... then..." chains.',
+          fix: 'Cap the word "then" at once per story and post a 4-word connective menu.',
+          fade: 'Challenge fast-finishing pairs to insert one line of direct speech with accurate punctuation.'
+        }
+      },
+      {
+        id: 'while_campaign_pitch',
+        title: 'Multimodal Campaign Poster & Slogan Design',
+        stage: 'While',
+        control: 4,
+        bloomTier: 3,
+        mins: 20,
+        pattern: 'S-S-S',
+        materials: ['A4 Poster Paper', 'Color Markers (after Text Gate)'],
+        desc: 'Trios synthesize {focus} into a 1-page A4 campaign flyer on {topic} combining a catchy slogan, 3 actionable tips, and a visual icon.',
+        theory: 'Multimodal Literacy & EDB Values Education',
+        theoryNote: 'Integrates persuasive visual-verbal design with cross-curricular life-wide learning themes.',
+        scaffold: {
+          redFlag: 'Groups spend 15 minutes coloring borders and 2 minutes writing English.',
+          fix: 'Enforce a "Text-First Gate": markers are only distributed after the teacher stamps 3 draft sentences.',
+          fade: 'Groups prepare a 30-second spoken elevator pitch defending their slogan.'
+        }
+      },
+
+      // POST-TASKS (6)
+      {
+        id: 'post_hinge_quiz',
+        title: 'Mini-Whiteboard 3-Item Hinge Check',
+        stage: 'Post',
+        control: 1,
+        bloomTier: 1,
+        mins: 5,
+        pattern: 'Ind / T→C',
+        materials: ['Mini-Whiteboards & Markers', '3-Item Hinge Slide'],
+        desc: 'Display 3 rapid diagnostic items testing {focus} in {topic}; every student writes A/B/C or a short phrase and holds boards up on "3-2-1 Show".',
+        theory: 'Wiliam’s Formative Assessment (Hinge Questions)',
+        theoryNote: 'Captures 100% class mastery data in 60 seconds rather than sampling only 2 hand-raisers.',
+        scaffold: {
+          redFlag: 'Slower processors copy their neighbor’s board during the countdown.',
+          fix: 'Enforce "Boards flat on chest until I say SHOW" and scan the back rows first.',
+          fade: 'Ask one student with the right answer to explain why Option B is a distractor.'
+        }
+      },
+      {
+        id: 'post_exit_ticket',
+        title: '3-Minute Individual Exit Ticket',
+        stage: 'Post',
+        control: 1,
+        bloomTier: 2,
+        mins: 4,
+        pattern: 'Ind',
+        materials: ['Exit Ticket Half-Slips'],
+        desc: 'Students complete a half-slip prompt on {topic} applying {focus} independently before packing up.',
+        theory: 'Retrieval Practice & Mastery Learning',
+        theoryNote: 'Isolates individual attainment from pair/group scaffolding to inform next lesson’s warm-up.',
+        scaffold: {
+          redFlag: 'Bell rings before students finish writing full sentences.',
+          fix: 'Keep the Exit Ticket to 2 structured fill-in stems + 1 self-rating emoji.',
+          fade: 'Use missed items from the exit pile as tomorrow’s 3-minute retrieval starter.'
+        }
+      },
+      {
+        id: 'post_error_board',
+        title: 'Anonymous "Spot & Upgrade" Error Board',
+        stage: 'Post',
+        control: 2,
+        bloomTier: 2,
+        mins: 7,
+        pattern: 'T→C / S↔S',
+        materials: ['Whiteboard / Visualizer'],
+        desc: 'Teacher writes 3 anonymized sentences heard during the {topic} task on the board (2 with {focus} slips, 1 strong model); pairs upgrade them.',
+        theory: 'Schmidt’s Noticing Hypothesis & Willis’s Language Focus',
+        theoryNote: 'Targets actual learner errors at the moment of peak communicative relevance without public embarrassment.',
+        scaffold: {
+          redFlag: 'Students struggle to locate the grammar error in a long sentence.',
+          fix: 'Underline the 3-word zone where the {focus} slip sits.',
+          fade: 'Ask pairs to suggest an even more natural/polite phrasing for the correct sentence.'
+        }
+      },
+      {
+        id: 'post_two_stars',
+        title: 'Two-Stars-and-a-Wish Peer Checklist',
+        stage: 'Post',
+        control: 2,
+        bloomTier: 3,
+        mins: 6,
+        pattern: 'S↔S',
+        materials: ['Peer Feedback Checklist Slips'],
+        desc: 'Pairs swap {topic} drafts or role-play sheets and tick 2 met {focus} criteria plus 1 specific language upgrade.',
+        theory: 'Metacognition & Self-Regulated Learning',
+        theoryNote: 'Trains learners to internalize rubric criteria rather than relying solely on red-pen teacher marking.',
+        scaffold: {
+          redFlag: 'Peer feedback stays vague ("Good job!" / "Nice handwriting").',
+          fix: 'Provide 3 checkbox stems ("★ You used {focus} accurately" / "🪄 Try adding ___").',
+          fade: 'Give 2 minutes immediately afterward for authors to apply their partner’s Wish.'
+        }
+      },
+      {
+        id: 'post_gallery_vote',
+        title: 'Seated Gallery Walk & Sticker Dot Vote',
+        stage: 'Post',
+        control: 3,
+        bloomTier: 3,
+        mins: 8,
+        pattern: 'S-S-S',
+        materials: ['Criterion Sticker Dots'],
+        desc: 'Groups pass their completed {topic} work clockwise across rows; peers read and place 2 stickers for best use of {focus}.',
+        theory: 'Authentic Audience & Social Constructivism',
+        theoryNote: 'Passing work row-by-row avoids corridor bottlenecks while giving student output a real peer readership.',
+        scaffold: {
+          redFlag: 'Friends simply vote for their best friends’ poster.',
+          fix: 'Require a 5-word justification post-it.',
+          fade: 'Teacher spotlights the top-voted artifact and unpacks why its language worked.'
+        }
+      },
+      {
+        id: 'post_elevator_pitch',
+        title: '30-Second Elevator Pitch & Q&A',
+        stage: 'Post',
+        control: 4,
+        bloomTier: 3,
+        mins: 8,
+        pattern: 'T→C',
+        materials: ['30s Countdown Timer', 'Listener Tally Card'],
+        desc: '3–4 pairs/trios deliver a crisp 30-second summary on {topic} using {focus} while the class listens to ask 1 follow-up question.',
+        theory: 'Swain’s Output Hypothesis (Pushed Output)',
+        theoryNote: 'Public reporting motivates learners to polish accuracy and fluency before presenting.',
+        scaffold: {
+          redFlag: 'Audience tunes out while groups present.',
+          fix: 'Give listeners a 2-column tally card so they must record one idea from each presenter.',
+          fade: 'Hold presenters to a strict 30-second timer to build concise oral delivery.'
+        }
+      }
+    ];
+
+    // -------------------------------------------------------------------------
+    // 3. 4 HK LESSON BLUEPRINTS & 3 READY-TO-LOAD CLASSROOM PRESETS
+    // -------------------------------------------------------------------------
+    const FRAMEWORK_BLUEPRINTS = [
+      {
+        id: 'fw_ppp',
+        name: 'Localized PPP (Input → Drill → Task)',
+        tag: 'HK Textbook Standard',
+        desc: 'Balances explicit teacher form input, controlled exercise practice, and communicative application.',
+        blocks: ['inst_explicit_grammar', 'drill_textbook_gapfill', 'while_roleplay_twist', 'post_hinge_quiz']
+      },
+      {
+        id: 'fw_tblt',
+        name: 'EDB Task-Based Cycle (TBLT)',
+        tag: 'Meaning-First · EDB Guide',
+        desc: 'Follows HK EDB Curriculum Guide: Pre-Task priming → Communicative Task Cycle → Post-Task Language Focus.',
+        blocks: ['pre_fishbowl_demo', 'while_infogap', 'post_error_board', 'post_exit_ticket']
+      },
+      {
+        id: 'fw_genre',
+        name: 'Reading-to-Writing Genre Cycle',
+        tag: 'Literacy · Visual + Modeling',
+        desc: 'Moves from picture schema and board think-aloud modeling into joint writing and peer feedback.',
+        blocks: ['inst_picture_prompt', 'inst_board_thinkaloud', 'while_genre_deconstruct', 'post_two_stars']
+      },
+      {
+        id: 'fw_ttt',
+        name: 'Diagnostic Test–Teach–Test (TTT)',
+        tag: 'Adaptive · Noticing-Driven',
+        desc: 'Diagnoses learner gaps via collaborative reconstruction first, teaches targeted form, and verifies mastery.',
+        blocks: ['pre_open_schema', 'while_dictogloss', 'inst_explicit_grammar', 'post_hinge_quiz']
+      }
+    ];
+
+    const HK_PRESETS = {
+      blank: {
+        band: 'P4-P6',
+        duration: 40,
+        unitRole: 'Practice',
+        topic: '',
+        lang: '',
+        verb: 'Apply|2',
+        target: '',
+        criterion: '',
+        constraints: { fixedRows: true, noDevices: true, l1Buffer: true },
+        splitIndex: null,
+        checkpoints: [],
+        homework: { due: 'Next Lesson', task: '', support: '' },
+        sequence: []
+      },
+      p4_canteen: {
+        band: 'P4-P6',
+        duration: 40,
+        unitRole: 'Practice',
+        topic: 'Ordering food & drinks at a HK cha chaan teng',
+        lang: "Polite requests ('Could I have...?') & count/non-count food nouns",
+        verb: 'Negotiate|3',
+        target: 'food & drink orders using polite requests and quantifiers',
+        criterion: 'in seated pairs using a bilingual-glossed menu card, completing at least 3 accurate turns',
+        constraints: { fixedRows: true, noDevices: true, l1Buffer: true },
+        splitIndex: null,
+        checkpoints: [
+          {
+            id: 'chk_1',
+            anchorStage: 'Instruction',
+            label: 'CCQ Form Check',
+            text: 'CCQ: "Do we say two milks tea or two glasses of milk tea?" | ICQ before Roleplay: "Can you show your partner your menu card? (No)"'
+          },
+          {
+            id: 'chk_2',
+            anchorStage: 'Post',
+            label: 'Exit Ticket Gate',
+            text: 'Write 1 polite request ordering a food item and a drink. If >30% omit "of" in quantifiers, start next lesson with a 3-min board drill.'
+          }
+        ],
+        homework: {
+          due: 'Next Lesson',
+          task: 'Complete Grammar Workbook p. 22 (Quantifiers & Polite Requests) and write 3 sentences ordering your favorite cha chaan teng meal.',
+          support: 'Refer to the quantifier table ("a bowl of / a slice of / a glass of") pasted in your English notebook.'
+        },
+        sequence: [
+          { libId: 'inst_picture_prompt', mins: 6, customNote: 'Project photo of a busy HK cha chaan teng menu board; elicit food/drink nouns and group into countable vs. uncountable.' },
+          { libId: 'drill_substitution', mins: 7, customNote: 'Row-by-row oral substitution drill using "Could I have a bowl/glass/plate of ___?" as menu pictures flash on screen.' },
+          { libId: 'pre_fishbowl_demo', mins: 5, customNote: 'Teacher acts as waiter; 1 student orders from screen menu. Class listens for polite request + quantifier.' },
+          { libId: 'while_roleplay_twist', mins: 15, customNote: 'Seated pairs run Customer/Waiter role-play using Menu A/B, then flip Twist Card ("Iced lemon tea is sold out" / "Only HK$45 left").' },
+          { libId: 'post_error_board', mins: 7, customNote: 'Project 3 overheard sentences (e.g., "I want two milks tea") for pairs to spot count/non-count & politeness upgrades.' }
+        ]
+      },
+      s1_eco: {
+        band: 'S1-S3',
+        duration: 40,
+        unitRole: 'Consolidate',
+        topic: 'Green Campus & Reducing Plastic Waste in Hong Kong',
+        lang: "Modals of obligation/advice ('should', 'must', 'ought to') & persuasive imperatives",
+        verb: 'Compose|3',
+        target: 'a persuasive eco-campaign slogan and 3 actionable tips using modals',
+        criterion: 'in trios on an A4 flyer, incorporating at least 3 distinct modal verbs accurately',
+        constraints: { fixedRows: true, noDevices: true, l1Buffer: false },
+        splitIndex: null,
+        checkpoints: [
+          {
+            id: 'chk_s1_1',
+            anchorStage: 'Drill',
+            label: 'Mini-Whiteboard Flash',
+            text: 'Show 3 campus scenarios; students flash "must / should / mustn’t" on mini-whiteboards before A4 flyer drafting starts.'
+          },
+          {
+            id: 'chk_s1_2',
+            anchorStage: 'While',
+            label: 'Text-First Stamp Gate',
+            text: 'Teacher stamps each trio’s 3 draft modal sentences before handing out colored markers.'
+          }
+        ],
+        homework: {
+          due: 'Friday / End of Week',
+          task: 'Record a 45-second audio pitch of your group’s Green Campus slogan & 3 tips on Google Classroom / Padlet.',
+          support: 'Use the 3 sentence frames from your flyer and check pronunciation of "ought to" and "mustn’t".'
+        },
+        sequence: [
+          { libId: 'inst_explicit_grammar', mins: 7, customNote: 'Contrast strength of obligation ("must" vs. "ought to / should") using 3 real HK MTR/campus notices; run 2 CCQs.' },
+          { libId: 'drill_textbook_gapfill', mins: 8, customNote: 'Complete Textbook Unit 4 p. 51 modal gap-fill (8 items); pairs circle context clues justifying strong vs. mild advice.' },
+          { libId: 'while_campaign_pitch', mins: 18, customNote: 'Trios design an A4 Green Campus flyer. Enforce Text-First Gate (teacher stamps 3 modal sentences before handing out markers).' },
+          { libId: 'post_gallery_vote', mins: 7, customNote: 'Pass flyers clockwise across rows; peers place 2 sticker dots (Best Modal Accuracy / Strongest Slogan).' }
+        ]
+      },
+      s2_mystery: {
+        band: 'S1-S3',
+        duration: 70,
+        unitRole: 'Consolidate',
+        topic: 'A Midnight Mystery on the Star Ferry (Narrative Writing)',
+        lang: 'Past continuous vs. past simple for interrupted actions & sensory adjectives',
+        verb: 'Compose|3',
+        target: 'a suspenseful 2-paragraph story climax contrasting past continuous and past simple',
+        criterion: 'in pairs using a 4-panel comic prompt, with at least 3 accurate interrupted-action clauses',
+        constraints: { fixedRows: true, noDevices: true, l1Buffer: true },
+        splitIndex: 3,
+        checkpoints: [
+          {
+            id: 'chk_s2_1',
+            anchorStage: 'Drill',
+            label: 'Lesson 1 Hinge Check',
+            text: '3-item mini-whiteboard flash distinguishing background action ("was approaching") from sudden interruption ("went out").'
+          },
+          {
+            id: 'chk_s2_2',
+            anchorStage: 'Post',
+            label: 'Peer Rubric Verification',
+            text: 'Pairs highlight 2 interrupted-action clauses and 1 sensory verb on their partner’s draft before final submission.'
+          }
+        ],
+        homework: {
+          due: 'Next Lesson',
+          task: 'Finalize and polish your 2-paragraph Star Ferry mystery climax (150–180 words) in your composition book, incorporating your partner’s Wish.',
+          support: 'Include at least 3 "when/while" interrupted-action sentences and avoid repeating "then".'
+        },
+        sequence: [
+          { libId: 'inst_video_clip', mins: 8, customNote: 'Play 90-sec night ferry crossing video clip with suspense audio; pairs list 5 sensory sights/sounds and predict what happens next.' },
+          { libId: 'inst_board_thinkaloud', mins: 8, customNote: 'Model on visualizer how to combine background action + sudden event using timeline diagram ("The ferry was approaching TST when...").' },
+          { libId: 'drill_unscramble', mins: 9, customNote: 'Pairs unscramble 6 jumbled suspense clauses and insert commas accurately after initial "While..." clauses.' },
+          { libId: 'while_genre_deconstruct', mins: 18, customNote: 'Color-code a model suspense climax for sensory hooks & interrupted actions; co-write Para 1 together on board.' },
+          { libId: 'while_story_chain', mins: 20, customNote: 'Pairs draw Panel 3 turning point on their Star Ferry comic strip and draft Para 2 climax (cap "then" at 1 use).' },
+          { libId: 'post_two_stars', mins: 7, customNote: 'Swap drafts with back pair; tick 2 stars (interrupted action + vivid verb) and 1 wish before final edit.' }
+        ]
+      }
+    };
+
+    // -------------------------------------------------------------------------
+    // 4. APPLICATION STATE
+    // -------------------------------------------------------------------------
+    let state = {
+      mode: 'pedagogy', // 'free' | 'pedagogy'
+      leftTab: 'matrix', // 'matrix' | 'frameworks'
+      stageFilter: 'All',
+      controlFilter: 0,
+      searchQuery: '',
+      band: 'P4-P6',
+      duration: 40,
+      unitRole: 'Practice',
+      topic: '',
+      lang: '',
+      verb: 'Negotiate|3',
+      target: '',
+      criterion: '',
+      constraints: { fixedRows: true, noDevices: true, l1Buffer: true },
+      splitIndex: null,
+      checkpoints: [],
+      checkedMaterials: {},
+      homework: { due: 'Next Lesson', task: '', support: '' },
+      sequence: [],
+      customLibrary: []
+    };
+
+    let draggedItem = null;
+
+    let boardState = {
+      activeIdx: 0,
+      remainingSeconds: 480,
+      timerRunning: false,
+      intervalId: null
+    };
+
+    // -------------------------------------------------------------------------
+    // 5. DYNAMIC {topic} & {focus} TOKEN INTERPOLATION
+    // -------------------------------------------------------------------------
+    function interpolateText(raw) {
+      if (!raw) return '';
+      const topicVal = state.topic.trim() || 'the lesson topic';
+      const focusVal = state.lang.trim() || 'the target language';
+      return String(raw)
+        .replace(/\{topic\}/gi, topicVal)
+        .replace(/\{focus\}/gi, focusVal);
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. INITIALIZATION & CONTEXT CONTROLS
+    // -------------------------------------------------------------------------
+    function init() {
+      renderFrameworks();
+      loadPreset('p4_canteen');
+      setMode('pedagogy');
+    }
+
+    function loadPreset(key) {
+      const p = HK_PRESETS[key];
+      if (!p) return;
+
+      state.band = p.band;
+      state.duration = p.duration;
+      state.unitRole = p.unitRole;
+      state.topic = p.topic;
+      state.lang = p.lang;
+      state.verb = p.verb;
+      state.target = p.target;
+      state.criterion = p.criterion;
+      state.constraints = { ...p.constraints };
+      state.splitIndex = p.splitIndex;
+      state.checkpoints = (p.checkpoints || []).map(c => ({ ...c }));
+      state.checkedMaterials = {};
+      state.homework = { ...p.homework };
+
+      state.sequence = p.sequence.map((item, idx) => {
+        const lib = findActivityById(item.libId);
+        return {
+          uid: 'seq_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6),
+          ...lib,
+          mins: item.mins ?? lib.mins,
+          customNote: item.customNote ?? interpolateText(lib.desc),
+          theoryOpen: false
+        };
+      });
+
+      syncInputsFromState();
+      renderAll();
+    }
+
+    function findActivityById(id) {
+      return [...ACTIVITY_LIBRARY, ...state.customLibrary].find(a => a.id === id);
+    }
+
+    function syncInputsFromState() {
+      document.getElementById('ctx-band').value = state.band;
+      document.getElementById('ctx-duration-custom').value = state.duration;
+      const presetSel = document.getElementById('ctx-duration-preset');
+      const matchingOpt = Array.from(presetSel.options).find(o => Number(o.value) === Number(state.duration));
+      if (matchingOpt) presetSel.value = matchingOpt.value;
+
+      document.getElementById('ctx-unit-role').value = state.unitRole;
+      document.getElementById('ctx-topic').value = state.topic;
+      document.getElementById('ctx-lang').value = state.lang;
+      document.getElementById('obj-verb').value = state.verb;
+      document.getElementById('obj-target').value = state.target;
+      document.getElementById('obj-criterion').value = state.criterion;
+
+      document.getElementById('hw-due').value = state.homework.due || 'Next Lesson';
+      document.getElementById('hw-task').value = state.homework.task || '';
+      document.getElementById('hw-support').value = state.homework.support || '';
+
+      updateConstraintPills();
+      updateBloomBadge();
+      updateCollapsedPreview();
+    }
+
+    function updateStateFromInputs() {
+      state.band = document.getElementById('ctx-band').value;
+      state.unitRole = document.getElementById('ctx-unit-role').value;
+      state.topic = document.getElementById('ctx-topic').value;
+      const prevLang = state.lang;
+      state.lang = document.getElementById('ctx-lang').value;
+
+      const targetInput = document.getElementById('obj-target');
+      if (!targetInput.value || targetInput.value === prevLang) {
+        targetInput.value = state.lang;
+      }
+
+      state.verb = document.getElementById('obj-verb').value;
+      state.target = targetInput.value;
+      state.criterion = document.getElementById('obj-criterion').value;
+
+      updateBloomBadge();
+      updateCollapsedPreview();
+      renderActivityLibrary();
+      renderUnifiedCopilot();
+      renderScaffoldingColumn();
+    }
+
+    function updateCollapsedPreview() {
+      const el = document.getElementById('collapsed-summary-preview');
+      if (!el) return;
+      const [v] = state.verb.split('|');
+      el.textContent = `${state.band} · ${state.topic || 'Untitled Lesson'} · Goal: ${v} ${state.target || state.lang || ''}`;
+    }
+
+    function syncDurationPreset(val) {
+      state.duration = Number(val);
+      document.getElementById('ctx-duration-custom').value = state.duration;
+      renderPacingAndTimeline();
+      renderUnifiedCopilot();
+    }
+
+    function syncDurationCustom(val) {
+      const n = Math.max(10, Math.min(180, Number(val) || 40));
+      state.duration = n;
+      renderPacingAndTimeline();
+      renderUnifiedCopilot();
+    }
+
+    function toggleConstraint(key) {
+      state.constraints[key] = !state.constraints[key];
+      updateConstraintPills();
+      renderScaffoldingColumn();
+    }
+
+    function updateConstraintPills() {
+      const map = [
+        ['fixedRows', 'pill-rows'],
+        ['noDevices', 'pill-devices'],
+        ['l1Buffer', 'pill-l1']
+      ];
+      map.forEach(([key, id]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (state.constraints[key]) {
+          el.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold border transition bg-teal-50 text-teal-800 border-teal-300';
+        } else {
+          el.className = 'px-2 py-0.5 rounded-md text-[11px] font-medium border transition bg-white text-slate-500 border-slate-200 hover:bg-slate-100';
+        }
+      });
+    }
+
+    function updateBloomBadge() {
+      const tier = Number((state.verb.split('|')[1]) || 2);
+      const badge = document.getElementById('bloom-badge');
+      if (tier === 1) {
+        badge.textContent = 'Tier 1 · Recognition & Recall';
+        badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-sky-50 text-sky-800 border border-sky-200';
+      } else if (tier === 2) {
+        badge.textContent = 'Tier 2 · Guided Processing';
+        badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200';
+      } else {
+        badge.textContent = 'Tier 3 · Communicative Production';
+        badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-200';
+      }
+    }
+
+    function toggleContextDrawer() {
+      const body = document.getElementById('context-body');
+      const btn = document.getElementById('toggle-context-btn');
+      const preview = document.getElementById('collapsed-summary-preview');
+      const isHidden = body.classList.toggle('hidden');
+      btn.textContent = isHidden ? 'Show Context ▼' : 'Hide Context ▲';
+      if (isHidden) {
+        preview.classList.remove('hidden');
+      } else {
+        preview.classList.add('hidden');
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. MATERIALS & PREP POPOVER
+    // -------------------------------------------------------------------------
+    function toggleMaterialsPopover() {
+      const pop = document.getElementById('materials-popover');
+      pop.classList.toggle('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const pop = document.getElementById('materials-popover');
+      const btn = document.getElementById('materials-pill-btn');
+      if (pop && !pop.classList.contains('hidden') && !pop.contains(e.target) && !btn.contains(e.target)) {
+        pop.classList.add('hidden');
+      }
+    });
+
+    function getAggregatedMaterials() {
+      const set = new Set();
+      state.sequence.forEach(item => {
+        (item.materials || []).forEach(m => set.add(m));
+      });
+      if (state.checkpoints.some(c => c.text.toLowerCase().includes('mini-whiteboard'))) {
+        set.add('Mini-Whiteboards & Markers');
+      }
+      return Array.from(set);
+    }
+
+    function toggleMaterialChecked(mat) {
+      state.checkedMaterials[mat] = !state.checkedMaterials[mat];
+      renderMaterialsChecklist();
+    }
+
+    function renderMaterialsChecklist() {
+      const mats = getAggregatedMaterials();
+      document.getElementById('materials-count').textContent = mats.length;
+      const container = document.getElementById('materials-checklist-items');
+
+      if (mats.length === 0) {
+        container.innerHTML = `<span class="text-xs text-slate-400 py-2">No blocks on timeline yet.</span>`;
+        return;
+      }
+
+      container.innerHTML = mats.map(m => {
+        const checked = !!state.checkedMaterials[m];
+        const safeArg = escapeHtml(m).replace(/'/g, "\\'");
+        return `
+          <button type="button" onclick="toggleMaterialChecked('${safeArg}')"
+                  class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium border flex items-center gap-2 transition ${checked ? 'bg-emerald-50 border-emerald-200 text-emerald-800 line-through opacity-75' : 'bg-slate-50 border-slate-200 text-slate-800 hover:bg-amber-50 hover:border-amber-200'}">
+            <span class="text-sm">${checked ? '☑' : '☐'}</span>
+            <span class="truncate">${escapeHtml(m)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. MODE & LEFT-DOCK FILTER SWITCHING
+    // -------------------------------------------------------------------------
+    function setMode(mode) {
+      state.mode = mode;
+      const btnFree = document.getElementById('btn-mode-free');
+      const btnPed = document.getElementById('btn-mode-pedagogy');
+      const grid = document.getElementById('workspace-grid');
+      const rightPane = document.getElementById('right-pane');
+
+      if (mode === 'free') {
+        btnFree.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-white text-slate-900 shadow-2xs';
+        btnPed.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+        rightPane.classList.add('hidden');
+        grid.classList.remove('workspace-grid-pedagogy');
+        grid.classList.add('workspace-grid-free');
+      } else {
+        btnPed.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-teal-700 text-white shadow-2xs';
+        btnFree.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+        rightPane.classList.remove('hidden');
+        grid.classList.remove('workspace-grid-free');
+        grid.classList.add('workspace-grid-pedagogy');
+      }
+
+      renderPacingAndTimeline();
+      renderUnifiedCopilot();
+      renderScaffoldingColumn();
+    }
+
+    function setLeftTab(tab) {
+      state.leftTab = tab;
+      const mBtn = document.getElementById('tab-lib-matrix');
+      const fBtn = document.getElementById('tab-lib-frameworks');
+      const mView = document.getElementById('left-matrix-view');
+      const fView = document.getElementById('left-frameworks-view');
+
+      if (tab === 'matrix') {
+        mBtn.className = 'py-1.5 px-2.5 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-2xs';
+        fBtn.className = 'py-1.5 px-2.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900';
+        mView.classList.remove('hidden');
+        fView.classList.add('hidden');
+      } else {
+        fBtn.className = 'py-1.5 px-2.5 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-2xs';
+        mBtn.className = 'py-1.5 px-2.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900';
+        fView.classList.remove('hidden');
+        mView.classList.add('hidden');
+      }
+    }
+
+    function setStageFilter(stage) {
+      state.stageFilter = stage;
+      const activeStyles = {
+        All: 'bg-slate-900 text-white font-bold',
+        Pre: 'bg-sky-600 text-white font-bold',
+        Instruction: 'bg-indigo-600 text-white font-bold',
+        Drill: 'bg-amber-600 text-white font-bold',
+        While: 'bg-emerald-600 text-white font-bold',
+        Post: 'bg-rose-600 text-white font-bold'
+      };
+      const baseStyles = {
+        All: 'bg-slate-100 text-slate-700 hover:bg-slate-200 font-semibold',
+        Pre: 'bg-sky-50 text-sky-800 hover:bg-sky-100 font-semibold',
+        Instruction: 'bg-indigo-50 text-indigo-800 hover:bg-indigo-100 font-semibold',
+        Drill: 'bg-amber-50 text-amber-800 hover:bg-amber-100 font-semibold',
+        While: 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 font-semibold',
+        Post: 'bg-rose-50 text-rose-800 hover:bg-rose-100 font-semibold'
+      };
+
+      ['All', 'Pre', 'Instruction', 'Drill', 'While', 'Post'].forEach(s => {
+        const btn = document.getElementById('flt-' + s);
+        if (!btn) return;
+        btn.className = `py-1 px-1.5 rounded-lg text-[11px] transition ${s === stage ? activeStyles[s] : baseStyles[s]}`;
+      });
+      renderActivityLibrary();
+    }
+
+    function setControlFilter(level) {
+      state.controlFilter = (state.controlFilter === level) ? 0 : level;
+      [1, 2, 3, 4].forEach(lvl => {
+        const btn = document.getElementById('ctrl-' + lvl);
+        if (!btn) return;
+        if (state.controlFilter === lvl) {
+          btn.className = 'py-1 px-1 rounded-md text-[10px] font-bold bg-teal-700 text-white border border-teal-800 truncate';
+        } else {
+          btn.className = 'py-1 px-1 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-transparent truncate';
+        }
+      });
+      renderActivityLibrary();
+    }
+
+    function setSearchQuery(q) {
+      state.searchQuery = q.trim().toLowerCase();
+      renderActivityLibrary();
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. RENDERING: LEFT LIBRARY & FRAMEWORKS
+    // -------------------------------------------------------------------------
+    function renderAll() {
+      renderActivityLibrary();
+      renderMaterialsChecklist();
+      renderPacingAndTimeline();
+      renderUnifiedCopilot();
+      renderCheckpointsEditor();
+      renderScaffoldingColumn();
+    }
+
+    function renderActivityLibrary() {
+      const container = document.getElementById('activity-library-list');
+      const allCards = [...state.customLibrary, ...ACTIVITY_LIBRARY];
+
+      const filtered = allCards.filter(card => {
+        const interpDesc = interpolateText(card.desc);
+        const matchStage = state.stageFilter === 'All' || card.stage === state.stageFilter;
+        const matchCtrl = state.controlFilter === 0 || card.control === state.controlFilter;
+        const matchSearch = !state.searchQuery ||
+          card.title.toLowerCase().includes(state.searchQuery) ||
+          interpDesc.toLowerCase().includes(state.searchQuery) ||
+          card.stage.toLowerCase().includes(state.searchQuery);
+        return matchStage && matchCtrl && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">No blocks match this filter combination.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(card => {
+        const sMeta = STAGE_META[card.stage] || STAGE_META.While;
+        const cMeta = CONTROL_META[card.control] || CONTROL_META[2];
+        const previewDesc = interpolateText(card.desc);
+        return `
+          <div draggable="true"
+               ondragstart="handleLibraryDragStart(event, '${card.id}')"
+               class="group p-3 rounded-xl border border-slate-200 ${sMeta.accentBorder} bg-white hover:border-teal-400 hover:shadow-xs transition cursor-grab active:cursor-grabbing">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1 min-w-0">
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded border ${sMeta.badge}">${sMeta.label}</span>
+                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border ${cMeta.badge}">${cMeta.short}</span>
+                <span class="text-[10px] font-semibold text-slate-500">${card.mins}m · ${card.pattern}</span>
+              </div>
+              <button onclick="addCardToTimeline('${card.id}')"
+                      class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-100 group-hover:bg-teal-700 group-hover:text-white text-slate-700 text-[11px] font-bold transition">
+                + Add
+              </button>
+            </div>
+            <h4 class="text-xs font-bold text-slate-900 mt-2 leading-snug">${escapeHtml(interpolateText(card.title))}</h4>
+            <p class="text-[11px] text-slate-600 mt-1 leading-relaxed line-clamp-2">${escapeHtml(previewDesc)}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderFrameworks() {
+      const container = document.getElementById('framework-list');
+      container.innerHTML = FRAMEWORK_BLUEPRINTS.map(fw => `
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:border-teal-400 transition space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <h4 class="text-xs font-bold text-slate-900 leading-snug">${fw.name}</h4>
+            <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">${fw.tag}</span>
+          </div>
+          <p class="text-[11px] text-slate-600 leading-relaxed">${fw.desc}</p>
+          <div class="flex flex-wrap items-center gap-1 pt-0.5">
+            ${fw.blocks.map(bid => {
+              const b = findActivityById(bid);
+              const sMeta = b ? STAGE_META[b.stage] : STAGE_META.While;
+              return `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border ${sMeta.badge}">${sMeta.label}</span>`;
+            }).join('<span class="text-slate-400 text-[10px]">→</span>')}
+          </div>
+          <button onclick="applyFramework('${fw.id}')" class="w-full mt-1 py-2 rounded-xl bg-slate-900 hover:bg-teal-700 text-white text-xs font-bold transition">
+            Load Blueprint
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function applyFramework(fwId) {
+      const fw = FRAMEWORK_BLUEPRINTS.find(f => f.id === fwId);
+      if (!fw) return;
+      state.splitIndex = null;
+      state.sequence = fw.blocks.map((bid, idx) => {
+        const lib = findActivityById(bid);
+        return {
+          uid: 'seq_' + Date.now() + '_' + idx,
+          ...lib,
+          title: interpolateText(lib.title),
+          customNote: interpolateText(lib.desc),
+          theoryOpen: false
+        };
+      });
+      renderAll();
+      showToast(`Loaded "${fw.name}"`);
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. UNIFIED CO-PILOT STRIP (AUDIT + 1-CLICK ADOPT SUGGESTIONS)
+    // -------------------------------------------------------------------------
+    function renderUnifiedCopilot() {
+      const heading = document.getElementById('copilot-heading');
+      const badge = document.getElementById('audit-badge');
+      const msgEl = document.getElementById('copilot-summary-msg');
+      const chipsRow = document.getElementById('copilot-chips-row');
+
+      const [verbWord, tierStr] = state.verb.split('|');
+      const objTier = Number(tierStr) || 2;
+      const isPedagogy = state.mode === 'pedagogy';
+
+      heading.textContent = isPedagogy ? '🎓 Pedagogy & Alignment Co-Pilot' : '✨ Quick Next-Stage Builder';
+
+      const chips = [];
+      let statusLabel = 'Aligned ✓';
+      let statusCls = 'bg-emerald-100 text-emerald-800';
+      let summaryText = `Sequence supports "${verbWord}" cleanly.`;
+
+      const hasInstruction = state.sequence.some(i => i.stage === 'Instruction');
+      const hasDrill = state.sequence.some(i => i.stage === 'Drill');
+      const hasPre = state.sequence.some(i => i.stage === 'Pre');
+      const whileTasks = state.sequence.filter(i => i.stage === 'While');
+      const hasPost = state.sequence.some(i => i.stage === 'Post');
+      const hasFreeTask = state.sequence.some(i => i.control === 4);
+      const maxTaskTier = state.sequence.reduce((m, i) => Math.max(m, i.bloomTier || 1), 1);
+      const totalMins = state.sequence.reduce((s, i) => s + i.mins, 0);
+
+      if (state.sequence.length === 0) {
+        statusLabel = 'Empty Canvas';
+        statusCls = 'bg-slate-100 text-slate-700';
+        summaryText = 'Adopt an Explicit Input or Pre-Task block to begin.';
+        chips.push({
+          tag: 'Step 1 · Input',
+          title: 'Explicit Form & Meaning ("I Do")',
+          btn: '✓ Adopt',
+          tone: 'teal',
+          action: `adoptSuggestedCard('inst_explicit_grammar', 'start')`
+        });
+        chips.push({
+          tag: 'Step 1 · Visual',
+          title: 'Picture-Prompt Elicitation',
+          btn: '✓ Adopt',
+          tone: 'teal',
+          action: `adoptSuggestedCard('inst_picture_prompt', 'start')`
+        });
+      } else {
+        if (isPedagogy && !hasInstruction && state.unitRole === 'Introduce') {
+          statusLabel = 'Missing Input';
+          statusCls = 'bg-amber-100 text-amber-900';
+          summaryText = 'Unit Stage is "Introduce", but no Instruction block is present.';
+          chips.push({
+            tag: 'Fix · Add Input',
+            title: 'Explicit Form & Meaning ("I Do")',
+            btn: '✓ Adopt',
+            tone: 'amber',
+            action: `adoptSuggestedCard('inst_explicit_grammar', 'start')`
+          });
+        }
+
+        if (isPedagogy && hasFreeTask && !hasDrill && !state.sequence.some(i => i.control === 2) && chips.length < 2) {
+          statusLabel = 'Steep Jump';
+          statusCls = 'bg-amber-100 text-amber-900';
+          summaryText = 'Jumping to Free production without a Controlled Drill bridge.';
+          chips.push({
+            tag: 'Fix · Bridge Gap',
+            title: 'Row Substitution Drill (7m)',
+            btn: '✓ Adopt',
+            tone: 'amber',
+            action: `adoptSuggestedCard('drill_substitution')`
+          });
+        }
+
+        if (isPedagogy && objTier > maxTaskTier && chips.length < 2) {
+          statusLabel = 'Objective Mismatch';
+          statusCls = 'bg-amber-100 text-amber-900';
+          summaryText = `Objective "${verbWord}" (Tier ${objTier}) exceeds task tier (${maxTaskTier}).`;
+          chips.push({
+            tag: 'Fix · Align Task',
+            title: 'Role-Play with Twist (Tier 3)',
+            btn: '✓ Adopt',
+            tone: 'amber',
+            action: `adoptSuggestedCard('while_roleplay_twist')`
+          });
+        }
+
+        if (isPedagogy && !hasPost && state.checkpoints.length === 0 && whileTasks.length > 0 && chips.length < 2) {
+          statusLabel = 'Evidence Gap';
+          statusCls = 'bg-rose-100 text-rose-800';
+          summaryText = 'Add a Post-Task or Checkpoint to verify individual mastery.';
+          chips.push({
+            tag: 'Fix · Evidence',
+            title: '3-Min Individual Exit Ticket',
+            btn: '✓ Adopt',
+            tone: 'rose',
+            action: `adoptSuggestedCard('post_exit_ticket')`
+          });
+        }
+
+        if (totalMins > state.duration + 3 && chips.length < 2) {
+          statusLabel = `+${totalMins - state.duration}m Over Bell`;
+          statusCls = 'bg-amber-100 text-amber-900';
+          summaryText = `Sequence runs ${totalMins - state.duration}m past your ${state.duration}m period.`;
+          chips.push({
+            tag: 'Fix · Pacing',
+            title: `Auto-Trim Blocks to ${state.duration}m`,
+            btn: '✓ Trim',
+            tone: 'amber',
+            action: `adoptTrimOvertime()`
+          });
+        }
+
+        if (!hasInstruction && chips.length < 2) {
+          chips.push({
+            tag: 'Next · Input',
+            title: 'Board Modeling & Think-Aloud (7m)',
+            btn: '✓ Adopt',
+            tone: 'teal',
+            action: `adoptSuggestedCard('inst_board_thinkaloud', 'start')`
+          });
+        }
+        if (!hasDrill && chips.length < 2) {
+          chips.push({
+            tag: 'Next · Drill',
+            title: 'Textbook Grammar Gap-Fill (9m)',
+            btn: '✓ Adopt',
+            tone: 'teal',
+            action: `adoptSuggestedCard('drill_textbook_gapfill')`
+          });
+        }
+        if (whileTasks.length === 0 && chips.length < 2) {
+          chips.push({
+            tag: 'Next · Core Task',
+            title: 'Seated Info-Gap Grid (15m)',
+            btn: '✓ Adopt',
+            tone: 'teal',
+            action: `adoptSuggestedCard('while_infogap')`
+          });
+        }
+        if (!hasPost && chips.length < 2) {
+          chips.push({
+            tag: 'Next · Post-Task',
+            title: 'Anonymous Spot & Upgrade Board (7m)',
+            btn: '✓ Adopt',
+            tone: 'teal',
+            action: `adoptSuggestedCard('post_error_board')`
+          });
+        }
+        if (!hasPre && chips.length < 2) {
+          chips.push({
+            tag: 'Next · Priming',
+            title: 'Model Fishbowl Demo (6m)',
+            btn: '✓ Adopt',
+            tone: 'teal',
+            action: `adoptSuggestedCard('pre_fishbowl_demo', 'start')`
+          });
+        }
+      }
+
+      if (!isPedagogy) {
+        badge.classList.add('hidden');
+        msgEl.textContent = '1-click add missing stages to your timeline';
+      } else {
+        badge.classList.remove('hidden');
+        badge.textContent = statusLabel;
+        badge.className = `text-[10px] font-bold px-2 py-0.5 rounded-full ${statusCls}`;
+        msgEl.textContent = summaryText;
+      }
+
+      chipsRow.innerHTML = chips.slice(0, 2).map(ch => {
+        const borderCls = ch.tone === 'rose'
+          ? 'border-rose-200 bg-rose-50/60'
+          : ch.tone === 'amber'
+          ? 'border-amber-200 bg-amber-50/60'
+          : 'border-teal-200 bg-teal-50/50';
+        const btnCls = ch.tone === 'rose'
+          ? 'bg-rose-700 hover:bg-rose-800 text-white'
+          : ch.tone === 'amber'
+          ? 'bg-amber-700 hover:bg-amber-800 text-white'
+          : 'bg-teal-700 hover:bg-teal-800 text-white';
+        return `
+          <div class="rounded-xl border ${borderCls} px-3 py-2 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <span class="block text-[9px] font-extrabold uppercase tracking-wider text-slate-500">${ch.tag}</span>
+              <span class="block text-xs font-bold text-slate-900 truncate">${ch.title}</span>
+            </div>
+            <button onclick="${ch.action}" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold shadow-2xs transition ${btnCls}">
+              ${ch.btn}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function adoptSuggestedCard(libId, insertAt = 'smart') {
+      const lib = findActivityById(libId);
+      if (!lib) return;
+
+      const newObj = {
+        uid: 'seq_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        ...lib,
+        title: interpolateText(lib.title),
+        customNote: interpolateText(lib.desc),
+        theoryOpen: false
+      };
+
+      if (insertAt === 'start' || lib.stage === 'Pre' || lib.stage === 'Instruction' || lib.stage === 'Drill') {
+        const firstWhileIdx = state.sequence.findIndex(s => s.stage === 'While' || s.stage === 'Post');
+        if (firstWhileIdx === -1) state.sequence.push(newObj);
+        else state.sequence.splice(firstWhileIdx, 0, newObj);
+      } else {
+        state.sequence.push(newObj);
+      }
+
+      renderAll();
+      showToast(`Adopted "${newObj.title}"`);
+    }
+
+    function adoptTrimOvertime() {
+      const total = state.sequence.reduce((s, i) => s + i.mins, 0);
+      let excess = total - state.duration;
+      if (excess <= 0) return;
+
+      const sortedIndices = state.sequence
+        .map((item, idx) => ({ idx, mins: item.mins }))
+        .sort((a, b) => b.mins - a.mins);
+
+      for (const entry of sortedIndices) {
+        if (excess <= 0) break;
+        const canCut = Math.max(0, state.sequence[entry.idx].mins - 4);
+        const cut = Math.min(canCut, excess);
+        state.sequence[entry.idx].mins -= cut;
+        excess -= cut;
+      }
+      renderAll();
+      showToast(`Trimmed blocks to fit ${state.duration} mins`);
+    }
+
+    // -------------------------------------------------------------------------
+    // 11. SYNCED CHECKPOINTS & HOMEWORK
+    // -------------------------------------------------------------------------
+    function addCheckpointItem(anchorStage = 'Drill', label = 'Hinge / CCQ Check', text = '') {
+      const defaultTxt = text || interpolateText('CCQ Form Check: Verify 80%+ class accuracy on {focus} in {topic} before releasing pairs.');
+      state.checkpoints.push({
+        id: 'chk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        anchorStage,
+        label,
+        text: defaultTxt
+      });
+      renderCheckpointsEditor();
+      renderPacingAndTimeline();
+      renderUnifiedCopilot();
+      renderMaterialsChecklist();
+    }
+
+    function flagCheckpointFromTimeline(stageName) {
+      addCheckpointItem(
+        stageName,
+        `${ANCHOR_LABELS[stageName] || stageName} Check`,
+        interpolateText(`Quick Check (${ANCHOR_LABELS[stageName] || stageName}): Confirm students grasp {focus} before moving on.`)
+      );
+      showToast(`Added synced Checkpoint (${ANCHOR_LABELS[stageName] || stageName})`);
+      const mod = document.getElementById('checkpoints-module');
+      if (mod) mod.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function removeCheckpointItem(idx) {
+      state.checkpoints.splice(idx, 1);
+      renderCheckpointsEditor();
+      renderPacingAndTimeline();
+      renderUnifiedCopilot();
+    }
+
+    function updateCheckpointField(idx, field, val) {
+      if (!state.checkpoints[idx]) return;
+      state.checkpoints[idx][field] = val;
+      if (field === 'anchorStage' || field === 'label' || field === 'text') {
+        renderPacingAndTimeline();
+        renderMaterialsChecklist();
+      }
+    }
+
+    function applyCheckpointPreset(type) {
+      const presets = {
+        ccq: {
+          anchorStage: 'Instruction',
+          label: 'CCQ Form Check',
+          text: interpolateText('CCQ Form Check: Ask 2 binary questions checking meaning & form of {focus} in {topic} before releasing pairs.')
+        },
+        icq: {
+          anchorStage: 'Pre',
+          label: 'ICQ Task Check',
+          text: interpolateText('ICQ Task Check: Ask "1) Are you working alone or in pairs? 2) Can you show your partner your sheet? 3) How many minutes?"')
+        },
+        whiteboard: {
+          anchorStage: 'Drill',
+          label: 'Mini-Whiteboard Flash',
+          text: interpolateText('Mini-Whiteboard 30s Flash: Display 3 rapid items on {focus}; students hold boards up on "3-2-1 Show".')
+        },
+        exit: {
+          anchorStage: 'Post',
+          label: '3-Item Exit Ticket',
+          text: interpolateText('Exit Ticket: Write 2 original sentences on {topic} using {focus}. If >30% miss form, start next lesson with 3-min board review.')
+        }
+      };
+      const chosen = presets[type];
+      if (!chosen) return;
+      addCheckpointItem(chosen.anchorStage, chosen.label, chosen.text);
+      showToast(`Added "${chosen.label}"`);
+    }
+
+    function renderCheckpointsEditor() {
+      const container = document.getElementById('checkpoint-list-editor');
+      if (state.checkpoints.length === 0) {
+        container.innerHTML = `
+          <div class="p-3 rounded-xl bg-slate-50 border border-dashed border-amber-300 text-xs text-slate-500 text-center">
+            No checkpoints added yet. Use a <strong>Quick Add</strong> template above or click <strong>🚩 +Check</strong> on any timeline card.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.checkpoints.map((chk, idx) => `
+        <div class="p-3 rounded-xl bg-amber-50/40 border border-amber-200 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-200/80 text-amber-950">🚩 Flag #${idx + 1}</span>
+              <select onchange="updateCheckpointField(${idx}, 'anchorStage', this.value)"
+                      class="h-7 px-2 text-xs font-semibold bg-white border border-amber-300 rounded-lg text-slate-800 focus:outline-none">
+                <option value="Pre" ${chk.anchorStage === 'Pre' ? 'selected' : ''}>Anchor: After Pre-Task</option>
+                <option value="Instruction" ${chk.anchorStage === 'Instruction' ? 'selected' : ''}>Anchor: After Instruction</option>
+                <option value="Drill" ${chk.anchorStage === 'Drill' ? 'selected' : ''}>Anchor: After Controlled Drill</option>
+                <option value="While" ${chk.anchorStage === 'While' ? 'selected' : ''}>Anchor: After While-Task</option>
+                <option value="Post" ${chk.anchorStage === 'Post' ? 'selected' : ''}>Anchor: End of Lesson</option>
+              </select>
+              <input type="text" value="${escapeHtml(chk.label)}" oninput="updateCheckpointField(${idx}, 'label', this.value)"
+                     placeholder="Checkpoint label"
+                     class="h-7 px-2.5 text-xs font-bold bg-white border border-slate-300 rounded-lg text-slate-800 w-40 focus:outline-none focus:ring-1 focus:ring-amber-500" />
+            </div>
+            <button onclick="removeCheckpointItem(${idx})" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 text-xs" title="Remove Checkpoint">✕</button>
+          </div>
+          <textarea rows="2" oninput="updateCheckpointField(${idx}, 'text', this.value)"
+                    class="w-full p-2 text-xs text-slate-800 bg-white border border-amber-200/80 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 leading-relaxed">${escapeHtml(chk.text)}</textarea>
+        </div>
+      `).join('');
+    }
+
+    function adoptHomeworkPreset(type) {
+      const map = {
+        workbook: {
+          task: interpolateText('Complete Grammar / Reading Workbook p. ___ (focusing on {focus}) and write 3 original sentences about {topic}.'),
+          support: 'Use the color-coded grammar box and sentence starters in your notebook.'
+        },
+        audio: {
+          task: interpolateText('Record a 45-second English voice clip on Google Classroom / Padlet summarizing your response on {topic} using {focus}.'),
+          support: 'Jot 3 bullet keywords first—do not read from a full script.'
+        },
+        flipped: {
+          task: interpolateText('Watch the 2-minute preview video on {topic} on LMS and answer 2 guiding questions on {focus} before next lesson.'),
+          support: 'Turn on English subtitles and replay key examples twice.'
+        },
+        writing: {
+          task: interpolateText('Finalize and polish your class draft on {topic} (120–150 words), highlighting at least 3 accurate uses of {focus}.'),
+          support: 'Address your partner’s "Wish" feedback from today’s peer checklist.'
+        }
+      };
+      const chosen = map[type];
+      if (!chosen) return;
+      state.homework.task = chosen.task;
+      state.homework.support = chosen.support;
+      document.getElementById('hw-task').value = chosen.task;
+      document.getElementById('hw-support').value = chosen.support;
+      showToast('Adopted homework template');
+    }
+
+    // -------------------------------------------------------------------------
+    // 12. TIMELINE MANIPULATION & DRAG-AND-DROP
+    // -------------------------------------------------------------------------
+    function addCardToTimeline(libId) {
+      const lib = findActivityById(libId);
+      if (!lib) return;
+      const interpTitle = interpolateText(lib.title);
+      const interpNote = interpolateText(lib.desc);
+      state.sequence.push({
+        uid: 'seq_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        ...lib,
+        title: interpTitle,
+        customNote: interpNote,
+        theoryOpen: false
+      });
+      renderAll();
+      showToast(`Added "${interpTitle}"`);
+    }
+
+    function removeSequenceItem(idx) {
+      state.sequence.splice(idx, 1);
+      if (state.splitIndex !== null && state.splitIndex >= state.sequence.length) {
+        state.splitIndex = null;
+      }
+      renderAll();
+    }
+
+    function moveSequenceItem(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= state.sequence.length) return;
+      const temp = state.sequence[idx];
+      state.sequence[idx] = state.sequence[target];
+      state.sequence[target] = temp;
+      renderAll();
+    }
+
+    function adjustItemMins(idx, delta) {
+      const next = Math.max(1, Math.min(60, state.sequence[idx].mins + delta));
+      state.sequence[idx].mins = next;
+      renderPacingAndTimeline();
+      renderUnifiedCopilot();
+    }
+
+    function updateItemNote(idx, val) {
+      state.sequence[idx].customNote = val;
+    }
+
+    function toggleTheoryBox(idx) {
+      state.sequence[idx].theoryOpen = !state.sequence[idx].theoryOpen;
+      renderPacingAndTimeline();
+    }
+
+    function clearCanvas() {
+      state.sequence = [];
+      state.splitIndex = null;
+      renderAll();
+    }
+
+    function toggleLessonSplit() {
+      if (state.sequence.length < 2) return;
+      if (state.splitIndex !== null) {
+        state.splitIndex = null;
+        showToast('Merged back into single lesson');
+      } else {
+        let acc = 0;
+        const half = state.duration / 2;
+        let bestIdx = Math.floor(state.sequence.length / 2);
+        for (let i = 0; i < state.sequence.length - 1; i++) {
+          acc += state.sequence[i].mins;
+          if (acc >= half * 0.85) {
+            bestIdx = i + 1;
+            break;
+          }
+        }
+        state.splitIndex = bestIdx;
+        showToast('Inserted Lesson 1 / Lesson 2 divider');
+      }
+      renderPacingAndTimeline();
+    }
+
+    function handleLibraryDragStart(e, libId) {
+      draggedItem = { source: 'library', libId };
+      e.dataTransfer.effectAllowed = 'copy';
+    }
+
+    function handleTimelineDragStart(e, idx) {
+      draggedItem = { source: 'timeline', index: idx };
+      e.dataTransfer.effectAllowed = 'move';
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      document.getElementById('timeline-dropzone').classList.add('drag-over');
+    }
+
+    function handleDragLeave(e) {
+      document.getElementById('timeline-dropzone').classList.remove('drag-over');
+    }
+
+    function handleDropOnTimeline(e) {
+      e.preventDefault();
+      document.getElementById('timeline-dropzone').classList.remove('drag-over');
+      if (!draggedItem) return;
+      if (draggedItem.source === 'library') {
+        addCardToTimeline(draggedItem.libId);
+      }
+      draggedItem = null;
+    }
+
+    function handleDropOnCard(e, targetIdx) {
+      e.preventDefault();
+      e.stopPropagation();
+      document.getElementById('timeline-dropzone').classList.remove('drag-over');
+      if (!draggedItem) return;
+
+      if (draggedItem.source === 'library') {
+        const lib = findActivityById(draggedItem.libId);
+        if (lib) {
+          state.sequence.splice(targetIdx, 0, {
+            uid: 'seq_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            ...lib,
+            title: interpolateText(lib.title),
+            customNote: interpolateText(lib.desc),
+            theoryOpen: false
+          });
+          renderAll();
+        }
+      } else if (draggedItem.source === 'timeline' && draggedItem.index !== targetIdx) {
+        const [moved] = state.sequence.splice(draggedItem.index, 1);
+        state.sequence.splice(targetIdx, 0, moved);
+        renderAll();
+      }
+      draggedItem = null;
+    }
+
+    // -------------------------------------------------------------------------
+    // 13. RENDERING: CENTER TIMELINE CARDS (CRISP SINGLE-ROW HEADERS)
+    // -------------------------------------------------------------------------
+    function renderPacingAndTimeline() {
+      const totalMins = state.sequence.reduce((sum, item) => sum + item.mins, 0);
+      const targetMins = state.duration;
+
+      const unitBadge = document.getElementById('unit-badge');
+      unitBadge.textContent = state.splitIndex !== null
+        ? `2-Lesson Sequence (${targetMins}m)`
+        : (targetMins >= 65 ? `Double Period (${targetMins}m)` : `Single Period (${targetMins}m)`);
+
+      document.getElementById('pacing-total-text').textContent = `${totalMins} / ${targetMins} mins`;
+      const statusPill = document.getElementById('pacing-status-pill');
+      const diff = totalMins - targetMins;
+
+      if (totalMins === 0) {
+        statusPill.textContent = 'Empty Canvas';
+        statusPill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200';
+      } else if (diff > 5) {
+        statusPill.textContent = `+${diff}m Over Bell (Trim or Split)`;
+        statusPill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200';
+      } else if (diff > 0) {
+        statusPill.textContent = `+${diff}m Tight Buffer`;
+        statusPill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200';
+      } else if (diff < -8) {
+        statusPill.textContent = `${Math.abs(diff)}m Open Time Left`;
+        statusPill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200';
+      } else {
+        statusPill.textContent = 'Well-Paced ✓';
+        statusPill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+      }
+
+      const splitBtn = document.getElementById('btn-split-lesson');
+      if ((targetMins >= 55 || diff > 3) && state.sequence.length >= 2) {
+        splitBtn.classList.remove('hidden');
+        splitBtn.textContent = state.splitIndex !== null ? '🔗 Merge Lessons' : '✂️ Split Lesson 1 & 2';
+      } else {
+        splitBtn.classList.add('hidden');
+      }
+
+      let tMins = 0, dMins = 0, gMins = 0, sMins = 0;
+      state.sequence.forEach(item => {
+        const b = STAGE_META[item.stage]?.bucket || 'guided';
+        if (b === 'teacher') tMins += item.mins;
+        else if (b === 'drill') dMins += item.mins;
+        else if (b === 'guided') gMins += item.mins;
+        else sMins += item.mins;
+      });
+
+      const denom = Math.max(targetMins, totalMins, 1);
+      document.getElementById('bar-teacher').style.width = `${(tMins / denom) * 100}%`;
+      document.getElementById('bar-drill').style.width = `${(dMins / denom) * 100}%`;
+      document.getElementById('bar-guided').style.width = `${(gMins / denom) * 100}%`;
+      document.getElementById('bar-student').style.width = `${(sMins / denom) * 100}%`;
+      document.getElementById('pct-teacher').textContent = tMins;
+      document.getElementById('pct-drill').textContent = dMins;
+      document.getElementById('pct-guided').textContent = gMins;
+      document.getElementById('pct-student').textContent = sMins;
+
+      const dropzone = document.getElementById('timeline-dropzone');
+      if (state.sequence.length === 0) {
+        dropzone.innerHTML = `
+          <div class="h-56 flex flex-col items-center justify-center text-center p-6">
+            <div class="w-11 h-11 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-xl mb-2.5 shadow-2xs">🧩</div>
+            <h3 class="text-sm font-bold text-slate-800">Your Lesson Timeline is Empty</h3>
+            <p class="text-xs text-slate-500 max-w-sm mt-1 leading-relaxed">
+              Click <strong>+ Add</strong> or drag blocks from the left bank—your typed Topic & Language Focus will automatically populate into every card.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      const lastIdxOfStage = {};
+      state.sequence.forEach((item, i) => {
+        lastIdxOfStage[item.stage] = i;
+      });
+
+      let runningMin = 0;
+      const htmlParts = [];
+      const isPedagogy = state.mode === 'pedagogy';
+
+      state.sequence.forEach((item, idx) => {
+        if (state.splitIndex === idx) {
+          htmlParts.push(`
+            <div class="py-2 px-4 rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-between gap-2 text-xs font-bold text-amber-950">
+              <span>🔔 END OF LESSON 1 (${runningMin}m) · Insert 2-min Exit Check → Start Lesson 2 Retrieval</span>
+              <button onclick="toggleLessonSplit()" class="text-[11px] underline hover:text-amber-800 no-print shrink-0">Remove Split</button>
+            </div>
+          `);
+        }
+
+        const startMin = runningMin;
+        runningMin += item.mins;
+        const sMeta = STAGE_META[item.stage] || STAGE_META.While;
+        const cMeta = CONTROL_META[item.control] || CONTROL_META[2];
+
+        const anchoredCheckpoints = state.checkpoints.filter(chk => {
+          if (lastIdxOfStage[chk.anchorStage] === idx) return true;
+          if (lastIdxOfStage[chk.anchorStage] === undefined && idx === state.sequence.length - 1) return true;
+          return false;
+        });
+
+        htmlParts.push(`
+          <div class="space-y-1.5">
+            <div draggable="true"
+                 ondragstart="handleTimelineDragStart(event, ${idx})"
+                 ondragover="handleDragOver(event)"
+                 ondrop="handleDropOnCard(event, ${idx})"
+                 class="sequence-card bg-white rounded-2xl border border-slate-200 ${sMeta.accentBorder} p-4 shadow-2xs hover:shadow-sm hover:border-slate-300">
+
+              <!-- Single Clean Card Header Row -->
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+                  <span class="cursor-grab text-slate-300 hover:text-slate-500 select-none text-xs no-print" title="Drag to reorder">⋮⋮</span>
+                  <span class="text-[11px] font-mono font-bold text-slate-400 shrink-0">${String(startMin).padStart(2, '0')}–${String(runningMin).padStart(2, '0')}m</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${sMeta.badge} shrink-0">${sMeta.label}</span>
+                  ${isPedagogy ? `
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded border ${cMeta.badge} shrink-0">${cMeta.short}</span>
+                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">${item.pattern}</span>
+                  ` : ''}
+                </div>
+
+                <!-- Right Controls: +Check, Duration Stepper, Move, Delete -->
+                <div class="flex items-center gap-1 shrink-0 no-print">
+                  <button onclick="flagCheckpointFromTimeline('${item.stage}')"
+                          class="h-6 px-2 rounded-md text-[10px] font-bold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition"
+                          title="Add Synced Checkpoint Flag">
+                    🚩 +Check
+                  </button>
+                  <div class="inline-flex items-center h-6 bg-slate-100 rounded-md border border-slate-200 px-0.5">
+                    <button onclick="adjustItemMins(${idx}, -1)" class="px-1.5 text-xs font-bold text-slate-600 hover:text-slate-900">−</button>
+                    <span class="text-[11px] font-bold text-slate-800 px-1">${item.mins}m</span>
+                    <button onclick="adjustItemMins(${idx}, 1)" class="px-1.5 text-xs font-bold text-slate-600 hover:text-slate-900">+</button>
+                  </div>
+                  <button onclick="moveSequenceItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="h-6 w-6 rounded-md text-slate-500 hover:bg-slate-100 disabled:opacity-30 text-xs" title="Move Up">↑</button>
+                  <button onclick="moveSequenceItem(${idx}, 1)" ${idx === state.sequence.length - 1 ? 'disabled' : ''} class="h-6 w-6 rounded-md text-slate-500 hover:bg-slate-100 disabled:opacity-30 text-xs" title="Move Down">↓</button>
+                  <button onclick="removeSequenceItem(${idx})" class="h-6 w-6 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 text-xs" title="Remove">✕</button>
+                </div>
+              </div>
+
+              <!-- Title & Editable Steps -->
+              <h4 class="text-sm font-bold text-slate-900 mt-2 leading-snug">${escapeHtml(item.title)}</h4>
+              <textarea rows="2"
+                        oninput="updateItemNote(${idx}, this.value)"
+                        class="w-full mt-1.5 text-xs text-slate-700 bg-slate-50/90 hover:bg-slate-50 focus:bg-white border border-slate-200/70 focus:border-teal-500 rounded-xl p-2.5 leading-relaxed focus:outline-none transition">${escapeHtml(item.customNote)}</textarea>
+
+              <!-- Pedagogy Mode Only: Theory Accordion -->
+              ${isPedagogy ? `
+                <div class="mt-2.5 pt-2 border-t border-slate-100">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 text-[11px] font-semibold text-teal-800 min-w-0 truncate">
+                      <span>📚</span>
+                      <span class="truncate">${escapeHtml(item.theory)}</span>
+                    </div>
+                    <button onclick="toggleTheoryBox(${idx})" class="shrink-0 text-[11px] font-semibold text-slate-500 hover:text-teal-800 no-print">
+                      ${item.theoryOpen ? 'Hide Rationale ▲' : 'Why it works ▼'}
+                    </button>
+                  </div>
+                  <p class="${item.theoryOpen ? 'block' : 'hidden'} mt-2 text-[11px] text-slate-600 bg-teal-50/60 border border-teal-100 rounded-xl p-2.5 leading-relaxed">
+                    ${escapeHtml(item.theoryNote)}
+                  </p>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Synced Checkpoint Flag Banner -->
+            ${anchoredCheckpoints.map(chk => `
+              <div onclick="document.getElementById('checkpoints-module').scrollIntoView({ behavior: 'smooth', block: 'center' })"
+                   class="ml-5 px-3 py-2 rounded-xl bg-amber-50 border border-amber-300 flex items-center justify-between gap-2 cursor-pointer hover:bg-amber-100/80 transition">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="shrink-0 text-xs">🚩</span>
+                  <span class="shrink-0 text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-200 text-amber-950">${escapeHtml(chk.label)}</span>
+                  <span class="text-xs text-amber-950 truncate">${escapeHtml(chk.text)}</span>
+                </div>
+                <span class="shrink-0 text-[10px] font-bold text-amber-800 no-print">Edit ↓</span>
+              </div>
+            `).join('')}
+          </div>
+        `);
+      });
+
+      dropzone.innerHTML = htmlParts.join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // 14. RENDERING: RIGHT SCAFFOLDING TROUBLESHOOTING MATRIX
+    // -------------------------------------------------------------------------
+    function renderScaffoldingColumn() {
+      if (state.mode !== 'pedagogy') return;
+
+      document.getElementById('scaff-band-tag').textContent = state.band;
+      const container = document.getElementById('scaffolding-list');
+
+      if (state.sequence.length === 0) {
+        container.innerHTML = `<div class="text-xs text-slate-400 text-center py-8">Add blocks to your timeline to view stage-specific HK classroom scaffolding & fade levers.</div>`;
+        return;
+      }
+
+      const bandNote = state.band === 'P1-P3'
+        ? 'Lower Primary: Break multi-step instructions into 1-action chunks with visual icons on the board.'
+        : state.band === 'P4-P6'
+        ? 'Upper Primary: Tape sentence-starter strips on desks for struggling pairs; stretch fast finishers with bonus questions.'
+        : 'Junior Secondary: Assign micro-roles in groups of 4 to prevent silent passengers and off-task Cantonese.';
+
+      const cardsHtml = state.sequence.map((item, idx) => {
+        const sc = item.scaffold || {
+          redFlag: 'Students hesitate or revert to Cantonese during transitions.',
+          fix: 'Write 2 clear starter stems on the whiteboard and run a 30-second model turn.',
+          fade: 'Erase half the starter stem on Round 2.'
+        };
+        const sMeta = STAGE_META[item.stage] || STAGE_META.While;
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded border ${sMeta.badge}">Step ${idx + 1} · ${sMeta.label}</span>
+              <span class="text-[11px] font-bold text-slate-500">${item.mins}m</span>
+            </div>
+            <h5 class="text-xs font-bold text-slate-900 leading-snug">${escapeHtml(item.title)}</h5>
+
+            <div class="text-[11px] space-y-1.5">
+              <div class="p-2 rounded-lg bg-rose-50/90 border border-rose-100 text-rose-950 leading-relaxed">
+                <span class="font-bold">🚩 Red Flag:</span> ${escapeHtml(interpolateText(sc.redFlag))}
+              </div>
+              <div class="p-2 rounded-lg bg-teal-50/90 border border-teal-100 text-teal-950 leading-relaxed">
+                <span class="font-bold">🛟 Micro-Scaffold:</span> ${escapeHtml(interpolateText(sc.fix))}
+              </div>
+              <div class="p-2 rounded-lg bg-amber-50/90 border border-amber-100 text-amber-950 leading-relaxed">
+                <span class="font-bold">🚀 Fade / Stretch:</span> ${escapeHtml(interpolateText(sc.fade))}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="p-3 rounded-xl bg-indigo-50/80 border border-indigo-200 text-[11px] text-indigo-950 leading-relaxed">
+          <strong>${state.band} Lens:</strong> ${bandNote}
+        </div>
+        ${cardsHtml}
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // 15. CLASSROOM BOARD / PROJECTOR VIEW & COUNTDOWN TIMER
+    // -------------------------------------------------------------------------
+    function openBoardModal() {
+      if (state.sequence.length === 0) {
+        showToast('Add at least one lesson stage first');
+        return;
+      }
+      boardState.activeIdx = 0;
+      loadBoardStage(0);
+      document.getElementById('board-modal').classList.remove('hidden');
+    }
+
+    function closeBoardModal() {
+      stopBoardTimer();
+      document.getElementById('board-modal').classList.add('hidden');
+    }
+
+    function stepBoardStage(dir) {
+      const next = boardState.activeIdx + dir;
+      if (next < 0 || next >= state.sequence.length) return;
+      loadBoardStage(next);
+    }
+
+    function loadBoardStage(idx) {
+      stopBoardTimer();
+      boardState.activeIdx = idx;
+      const item = state.sequence[idx];
+      boardState.remainingSeconds = (item.mins || 5) * 60;
+
+      const [verbWord] = state.verb.split('|');
+      document.getElementById('board-context-title').textContent =
+        `HK ${state.band} · ${state.topic || 'English Lesson'} (${state.duration} mins)`;
+
+      document.getElementById('board-goal-text').textContent =
+        `We are learning to ${verbWord.toLowerCase()} ${state.target || interpolateText('{focus}')}.`;
+
+      const criteriaList = [
+        `I can understand and use ${state.lang || 'today’s target language'}.`,
+        state.criterion ? `I can complete the task ${state.criterion}.` : `I can participate actively in English with my partner.`,
+        `I can check my own accuracy before finishing.`
+      ];
+      document.getElementById('board-ican-list').innerHTML = criteriaList
+        .map(c => `<li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">✓</span><span>${escapeHtml(c)}</span></li>`)
+        .join('');
+
+      document.getElementById('board-lang-focus').textContent = state.lang || 'Target Language & Vocabulary';
+
+      const sMeta = STAGE_META[item.stage] || STAGE_META.While;
+      document.getElementById('board-stage-counter').textContent = `Stage ${idx + 1} / ${state.sequence.length}`;
+      document.getElementById('board-prev-btn').disabled = idx === 0;
+      document.getElementById('board-next-btn').disabled = idx === state.sequence.length - 1;
+
+      document.getElementById('board-stage-badge').textContent = sMeta.label;
+      document.getElementById('board-pattern-badge').textContent = `👥 ${item.pattern}`;
+      document.getElementById('board-stage-mins').textContent = `${item.mins} mins`;
+      document.getElementById('board-stage-title').textContent = item.title;
+      document.getElementById('board-stage-instructions').textContent = item.customNote;
+
+      document.getElementById('board-roadmap-pills').innerHTML = state.sequence.map((st, sIdx) => `
+        <button onclick="loadBoardStage(${sIdx})"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${sIdx === idx ? 'bg-teal-700 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+          ${sIdx + 1}. ${escapeHtml(st.title.split('(')[0].trim())} (${st.mins}m)
+        </button>
+      `).join('');
+
+      const matchedChk = state.checkpoints.find(c => c.anchorStage === item.stage) || state.checkpoints[0];
+      if (matchedChk) {
+        document.getElementById('board-chk-anchor').textContent = matchedChk.label;
+        document.getElementById('board-chk-text').textContent = matchedChk.text;
+      } else {
+        document.getElementById('board-chk-anchor').textContent = 'Self-Check';
+        document.getElementById('board-chk-text').textContent = 'Check with your partner: Are you using today’s target English clearly?';
+      }
+
+      document.getElementById('board-hw-text').textContent = state.homework.task || 'No homework assigned yet.';
+      updateBoardTimerDisplay();
+    }
+
+    function updateBoardTimerDisplay() {
+      const mins = Math.floor(Math.max(0, boardState.remainingSeconds) / 60);
+      const secs = Math.max(0, boardState.remainingSeconds) % 60;
+      const el = document.getElementById('board-timer-display');
+      el.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      if (boardState.remainingSeconds <= 30 && boardState.remainingSeconds > 0) {
+        el.classList.add('text-amber-400');
+        el.classList.remove('text-white', 'text-rose-400');
+      } else if (boardState.remainingSeconds === 0) {
+        el.classList.add('text-rose-400');
+        el.classList.remove('text-white', 'text-amber-400');
+      } else {
+        el.classList.add('text-white');
+        el.classList.remove('text-amber-400', 'text-rose-400');
+      }
+    }
+
+    function toggleBoardTimer() {
+      if (boardState.timerRunning) {
+        stopBoardTimer();
+      } else {
+        boardState.timerRunning = true;
+        document.getElementById('board-timer-toggle').textContent = '⏸ Pause';
+        boardState.intervalId = setInterval(() => {
+          if (boardState.remainingSeconds > 0) {
+            boardState.remainingSeconds -= 1;
+            updateBoardTimerDisplay();
+          } else {
+            stopBoardTimer();
+            showToast('⏰ Stage time is up!');
+          }
+        }, 1000);
+      }
+    }
+
+    function stopBoardTimer() {
+      boardState.timerRunning = false;
+      if (boardState.intervalId) {
+        clearInterval(boardState.intervalId);
+        boardState.intervalId = null;
+      }
+      const btn = document.getElementById('board-timer-toggle');
+      if (btn) btn.textContent = '▶ Start';
+    }
+
+    function resetBoardTimer() {
+      stopBoardTimer();
+      const item = state.sequence[boardState.activeIdx];
+      boardState.remainingSeconds = ((item && item.mins) || 5) * 60;
+      updateBoardTimerDisplay();
+    }
+
+    function adjustBoardTimer(deltaSec) {
+      boardState.remainingSeconds = Math.max(0, boardState.remainingSeconds + deltaSec);
+      updateBoardTimerDisplay();
+    }
+
+    // -------------------------------------------------------------------------
+    // 16. CUSTOM MODAL & FORMATTED LESSON PLAN EXPORT
+    // -------------------------------------------------------------------------
+    function openCustomModal() {
+      document.getElementById('custom-modal').classList.remove('hidden');
+      document.getElementById('cust-title').focus();
+    }
+
+    function closeCustomModal() {
+      document.getElementById('custom-modal').classList.add('hidden');
+      document.getElementById('custom-form').reset();
+    }
+
+    function handleCreateCustom(e) {
+      e.preventDefault();
+      const title = document.getElementById('cust-title').value.trim();
+      const stage = document.getElementById('cust-stage').value;
+      const control = Number(document.getElementById('cust-control').value);
+      const mins = Math.max(1, Number(document.getElementById('cust-mins').value) || 8);
+      const pattern = document.getElementById('cust-pattern').value;
+      const matsRaw = document.getElementById('cust-materials').value.trim();
+      const desc = document.getElementById('cust-desc').value.trim() || 'Custom teacher-designed stage for {topic} focusing on {focus}.';
+
+      if (!title) return;
+
+      const materials = matsRaw
+        ? matsRaw.split(',').map(s => s.trim()).filter(Boolean)
+        : ['Whiteboard / Worksheet'];
+
+      const newCard = {
+        id: 'cust_' + Date.now(),
+        title,
+        stage,
+        control,
+        bloomTier: control >= 3 ? 3 : control,
+        mins,
+        pattern,
+        materials,
+        desc,
+        theory: 'Teacher-Contextualized Practice',
+        theoryNote: 'Custom stage tailored directly to local syllabus pacing and class needs.',
+        scaffold: {
+          redFlag: 'Students lose track of multi-step instructions mid-activity.',
+          fix: 'Number 1–2–3 steps concisely on the board and check with one ICQ.',
+          fade: 'Have early finishers create an extra challenge item for their partner.'
+        }
+      };
+
+      state.customLibrary.unshift(newCard);
+      addCardToTimeline(newCard.id);
+      closeCustomModal();
+    }
+
+    function buildFormattedLessonText() {
+      const [verbWord] = state.verb.split('|');
+      const totalMins = state.sequence.reduce((s, i) => s + i.mins, 0);
+      const mats = getAggregatedMaterials();
+      const lines = [
+        `ELT LESSON PLAN (HK ${state.band} · ${totalMins}/${state.duration} mins)`,
+        `Theme / Context: ${state.topic || 'N/A'}`,
+        `Target Language / Skill: ${state.lang || 'N/A'}`,
+        `Lesson Objective: By the end of the lesson, students will be able to ${verbWord.toLowerCase()} ${state.target || '[target focus]'} ${state.criterion || ''}.`,
+        `Prep & Materials Needed: ${mats.length > 0 ? mats.join(', ') : 'Standard board & textbook'}`,
+        `============================================================`,
+        `1. LESSON SEQUENCE:`
+      ];
+
+      let running = 0;
+      state.sequence.forEach((item, idx) => {
+        if (state.splitIndex === idx) {
+          lines.push(`\n--- END OF LESSON 1 (${running}m) / START OF LESSON 2 ---\n`);
+        }
+        const start = running;
+        running += item.mins;
+        const sLabel = STAGE_META[item.stage]?.label || item.stage;
+        lines.push(`${idx + 1}. [${start}-${running}m | ${sLabel} | ${CONTROL_META[item.control].short} | ${item.pattern}] ${item.title}`);
+        lines.push(`   Steps: ${item.customNote}`);
+        if (state.mode === 'pedagogy') {
+          lines.push(`   Theory: ${item.theory}`);
+          if (item.scaffold) {
+            lines.push(`   Scaffold Lifeline: ${interpolateText(item.scaffold.fix)}`);
+          }
+        }
+      });
+
+      lines.push(`\n============================================================`);
+      lines.push(`2. SYNCED CHECKPOINTS & FORMATIVE ASSESSMENTS:`);
+      if (state.checkpoints.length === 0) {
+        lines.push(`   • None specified.`);
+      } else {
+        state.checkpoints.forEach((chk, i) => {
+          lines.push(`   • Flag #${i + 1} [${ANCHOR_LABELS[chk.anchorStage] || chk.anchorStage} · ${chk.label}]: ${chk.text}`);
+        });
+      }
+
+      lines.push(`\n============================================================`);
+      lines.push(`3. HOMEWORK & FOLLOW-UP EXTENSION (${state.homework.due}):`);
+      lines.push(`   • Task: ${state.homework.task || 'None assigned'}`);
+      if (state.homework.support) {
+        lines.push(`   • Home Scaffold: ${state.homework.support}`);
+      }
+
+      return lines.join('\n');
+    }
+
+    function openExportModal() {
+      const text = buildFormattedLessonText();
+      document.getElementById('export-preview-text').textContent = text;
+      document.getElementById('export-modal').classList.remove('hidden');
+    }
+
+    function closeExportModal() {
+      document.getElementById('export-modal').classList.add('hidden');
+    }
+
+    function copyExportTextFromModal() {
+      const text = buildFormattedLessonText();
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Lesson plan copied to clipboard!');
+      } catch (err) {
+        showToast('Unable to copy automatically');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
