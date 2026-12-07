@@ -178,9 +178,9 @@
           </button>
         </div>
 
-        <!-- Pedagogical Pathway Selector + 3-Level Likert Prescriber Button -->
+        <!-- Pedagogical Pathway Selector + 3-Stage Lesson Frame Prescriber -->
         <div id="tour-target-pathway" class="flex items-center gap-1 bg-indigo-50/70 border border-indigo-200 px-2 py-1 rounded-xl">
-          <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-900 hidden xl:inline">Pathway:</span>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-900 hidden xl:inline">Frame:</span>
           <select id="theory-framework-select" onchange="setTheoryFramework(this.value)" aria-label="Lesson Design Pathway"
                   class="bg-transparent text-xs font-bold text-indigo-950 focus:outline-none cursor-pointer max-w-[215px]">
             <option value="pwp">PWP / TBLT (Pre–While–Post Task)</option>
@@ -192,7 +192,7 @@
           </select>
           <button type="button" onclick="openPrescriberModal()"
                   class="ml-0.5 px-2 py-0.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition shadow-2xs"
-                  title="Rate your classroom needs to get a recommended pathway & sequence">
+                  title="Set Class Context, Core Language Focus, and Diagnostic Ratings for a Recommended Lesson Frame">
             🧭 Prescribe
           </button>
         </div>
@@ -281,12 +281,12 @@
   <!-- ======================================================================= -->
   <div class="workspace-shell w-full max-w-[1860px] mx-auto px-4 lg:px-5 pt-3 pb-10 gap-3">
 
-    <!-- COMPACT COLLAPSIBLE CONTEXT, 2-TIER LANGUAGE FOCUS & KSA OBJECTIVE BUILDER -->
+    <!-- COMPACT COLLAPSIBLE CLASS CONTEXT, LANGUAGE FOCUS & KSA OBJECTIVE BUILDER -->
     <section id="tour-target-context" class="bg-white rounded-2xl border border-slate-200 shadow-2xs shrink-0 overflow-hidden">
       <div class="px-4 py-1.5 bg-slate-50/80 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2 min-w-0">
-          <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-800">Context, Language Focus & KSA Objectives</span>
-          <span id="unit-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white text-slate-700 border border-slate-200">Single Period (40m)</span>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-800">Class Context, Language Focus & KSA Objectives</span>
+          <span id="unit-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white text-slate-700 border border-slate-200">1 Period (40m)</span>
           <span id="bloom-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-200">Tier 2 · Guided Processing</span>
           <span id="collapsed-summary-preview" class="hidden text-xs text-slate-500 truncate max-w-lg"></span>
         </div>
@@ -312,7 +312,7 @@
       </div>
 
       <div id="context-body" class="p-3 space-y-2">
-        <!-- Row 1: Grade, Duration, Theme {topic}, 2-Tier Language Focus (Strand -> Sub-Skill + Other + {focus}) -->
+        <!-- Row 1: Grade, Period Count x Mins, Theme {topic}, 2-Tier Language Focus -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2 items-end">
           <div class="lg:col-span-2">
             <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-0.5">Grade Band</label>
@@ -325,21 +325,18 @@
           </div>
 
           <div class="lg:col-span-2">
-            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-0.5">Period Length</label>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-0.5">Periods × Mins (30–60m)</label>
             <div class="flex items-center gap-1">
-              <select id="ctx-duration-preset" onchange="syncDurationPreset(this.value)"
-                      class="w-full h-8 px-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600">
-                <option value="35">35 mins</option>
-                <option value="40" selected>40 mins</option>
-                <option value="45">45 mins</option>
-                <option value="50">50 mins</option>
-                <option value="60">60 mins</option>
-                <option value="70">70 mins (2x)</option>
-                <option value="80">80 mins (2x)</option>
+              <select id="ctx-period-count" onchange="syncPeriodStructure()" aria-label="Number of periods"
+                      class="w-16 h-8 px-1.5 text-xs font-bold bg-white border border-slate-300 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600">
+                <option value="1" selected>1×</option>
+                <option value="2">2×</option>
+                <option value="3">3×</option>
               </select>
-              <input id="ctx-duration-custom" type="number" min="10" max="180" value="40" oninput="syncDurationCustom(this.value)"
-                     aria-label="Custom minutes"
-                     class="w-12 h-8 px-1 text-xs font-bold text-center bg-slate-50 border border-slate-300 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600" />
+              <input id="ctx-mins-per-period" type="number" min="30" max="60" value="40" oninput="syncPeriodStructure()"
+                     aria-label="Minutes per period"
+                     class="w-14 h-8 px-1 text-xs font-bold text-center bg-slate-50 border border-slate-300 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600" />
+              <span id="ctx-total-mins-lbl" class="text-[11px] font-bold text-teal-800 whitespace-nowrap">= 40m</span>
             </div>
           </div>
 
@@ -379,17 +376,34 @@
           </div>
         </div>
 
-        <!-- Row 2: KSA Objective Matrix (Knowledge · Skills · Attitude / EDB Priority Values + "Other" Inputs) -->
+        <!-- Optional Custom Class Rules / Context Note (Synced with Prescriber & Export) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-2 items-center pt-1">
+          <div class="lg:col-span-2 flex items-center gap-1.5">
+            <span class="text-[11px] font-bold text-slate-600">🏫 Class Rules / Note:</span>
+          </div>
+          <div class="lg:col-span-10">
+            <input id="ctx-class-rules" type="text" oninput="updateStateFromInputs()"
+                   placeholder="Optional class rules, grouping constraints, or learner notes (e.g., 2 ADHD students seated near front; English-only during role-play; exported in plan)"
+                   class="w-full h-7 px-2.5 text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          </div>
+        </div>
+
+        <!-- Row 2: Overarching "Students will be able to:" Stem + KSA Objective Matrix -->
         <div class="pt-1.5 border-t border-slate-100 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-teal-900 tracking-tight">By the end of the lesson, students will be able to:</span>
+            <span class="text-[10px] font-semibold text-slate-400">KSA Learning Outcomes</span>
+          </div>
+
           <!-- K: Knowledge Objective -->
           <div id="ksa-row-knowledge" class="grid grid-cols-1 lg:grid-cols-12 gap-2 items-center">
             <div class="lg:col-span-2 flex items-center gap-1.5">
               <span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-900 text-[10px] font-extrabold">K</span>
-              <span class="text-[11px] font-bold text-slate-700" title="Knowledge: what learners understand about language/text">Knowledge:</span>
+              <span class="text-[11px] font-bold text-slate-700">Knowledge:</span>
             </div>
             <div class="lg:col-span-10">
               <input id="obj-knowledge" type="text" oninput="updateStateFromInputs()"
-                     placeholder="Understand the form, meaning, and usage of {focus} (auto-synced from Target Language)"
+                     placeholder="understand the form, meaning, and usage of {focus} (auto-synced from Target Language)"
                      class="w-full h-7 px-2.5 text-xs font-medium bg-sky-50/40 border border-sky-200 rounded-lg text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
             </div>
           </div>
@@ -398,44 +412,44 @@
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-2 items-center">
             <div class="lg:col-span-2 flex items-center gap-1.5">
               <span class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-900 text-[10px] font-extrabold">S</span>
-              <span class="text-[11px] font-bold text-slate-700" title="SWBAT = Students Will Be Able To (observable skill action)">Skills (SWBAT):</span>
+              <span class="text-[11px] font-bold text-slate-700">Skills:</span>
             </div>
 
             <div class="lg:col-span-3 flex items-center gap-1">
               <select id="obj-verb" onchange="updateStateFromInputs()"
                       class="w-full h-7 px-2 text-xs font-bold bg-teal-50/70 border border-teal-300 rounded-lg text-teal-950 focus:outline-none focus:ring-2 focus:ring-teal-600">
                 <optgroup label="Tier 1 · Recognition & Recall">
-                  <option value="Identify|1">Identify / Recognize</option>
-                  <option value="Sequence|1">Sequence / Match</option>
+                  <option value="Identify|1">identify / recognize</option>
+                  <option value="Sequence|1">sequence / match</option>
                 </optgroup>
                 <optgroup label="Tier 2 · Guided Processing">
-                  <option value="Apply|2" selected>Apply / Complete</option>
-                  <option value="Compare|2">Compare / Distinguish</option>
-                  <option value="Reconstruct|2">Reconstruct / Summarize</option>
+                  <option value="Apply|2" selected>apply / complete</option>
+                  <option value="Compare|2">compare / distinguish</option>
+                  <option value="Reconstruct|2">reconstruct / summarize</option>
                 </optgroup>
                 <optgroup label="Tier 3 · Communicative Production">
-                  <option value="Negotiate|3">Negotiate / Role-Play</option>
-                  <option value="Justify|3">Evaluate / Justify</option>
-                  <option value="Compose|3">Compose / Draft</option>
+                  <option value="Negotiate|3">negotiate / role-play</option>
+                  <option value="Justify|3">evaluate / justify</option>
+                  <option value="Compose|3">compose / draft</option>
                 </optgroup>
                 <optgroup label="Custom">
                   <option value="OTHER|2">Other (Type verb...)</option>
                 </optgroup>
               </select>
               <input id="obj-verb-custom" type="text" oninput="updateStateFromInputs()"
-                     placeholder="Verb..."
+                     placeholder="verb..."
                      class="hidden w-24 h-7 px-2 text-xs font-bold bg-white border border-teal-400 rounded-lg text-teal-950 focus:outline-none" />
             </div>
 
             <div class="lg:col-span-3">
               <input id="obj-target" type="text" oninput="updateStateFromInputs()"
-                     placeholder="Communicative task / output"
+                     placeholder="communicative task / output"
                      class="w-full h-7 px-2.5 text-xs font-medium bg-slate-50 border border-slate-300 rounded-lg text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600" />
             </div>
 
             <div class="lg:col-span-4">
               <input id="obj-criterion" type="text" oninput="updateStateFromInputs()"
-                     placeholder="Condition & criterion (e.g., in pairs with 80% accuracy)"
+                     placeholder="condition & criterion (e.g., in pairs with 80% accuracy)"
                      class="w-full h-7 px-2.5 text-xs font-medium bg-slate-50 border border-slate-300 rounded-lg text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600" />
             </div>
           </div>
@@ -444,7 +458,7 @@
           <div id="ksa-row-attitude" class="grid grid-cols-1 lg:grid-cols-12 gap-2 items-center">
             <div class="lg:col-span-2 flex items-center gap-1.5">
               <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-900 text-[10px] font-extrabold">A</span>
-              <span class="text-[11px] font-bold text-slate-700" title="EDB Priority Values & Attitudes">EDB Value / Att.:</span>
+              <span class="text-[11px] font-bold text-slate-700">EDB Value / Att.:</span>
             </div>
 
             <div class="lg:col-span-3 flex items-center gap-1">
@@ -472,7 +486,7 @@
 
             <div class="lg:col-span-7">
               <input id="obj-attitude-desc" type="text" oninput="updateStateFromInputs()"
-                     placeholder="How learners manifest this value in class (e.g., listen respectfully to peers' preferences and use polite softeners)"
+                     placeholder="manifest this value in class (e.g., listen respectfully to peers' preferences and use polite softeners)"
                      class="w-full h-7 px-2.5 text-xs font-medium bg-rose-50/30 border border-rose-200/80 rounded-lg text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500" />
             </div>
           </div>
@@ -486,7 +500,7 @@
     <main id="workspace-grid" class="workspace-grid-pedagogy">
 
       <!-- =================================================================== -->
-      <!-- LEFT DOCK: Compact Multi-Filter Activity Bank (48) + 6 Pathways     -->
+      <!-- LEFT DOCK: Compact Multi-Filter Activity Bank (48) + 6 Frames       -->
       <!-- =================================================================== -->
       <aside id="tour-target-library" class="sticky-side-dock bg-white rounded-2xl border border-slate-200 shadow-2xs flex flex-col min-h-[460px] overflow-hidden no-print">
         <div class="p-2.5 border-b border-slate-200 bg-slate-50/90 shrink-0 space-y-2">
@@ -497,7 +511,7 @@
             </button>
             <button id="tab-lib-frameworks" onclick="setLeftTab('frameworks')"
                     class="py-1.5 px-2.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900">
-              📐 Pathways (6)
+              📐 Lesson Frames (6)
             </button>
           </div>
 
@@ -521,7 +535,6 @@
         <!-- TAB 1: COMPACT MULTI-DIMENSIONAL FILTERABLE MATRIX -->
         <div id="left-matrix-view" class="flex-1 flex flex-col min-h-0">
           <div class="p-2.5 border-b border-slate-200 bg-white shrink-0 space-y-2">
-            <!-- Row A: Pedagogical Stage Filter Pills -->
             <div class="grid grid-cols-3 gap-1">
               <button onclick="setStageFilter('All')" id="flt-All" class="py-1 px-1.5 rounded-lg text-[11px] font-bold bg-slate-900 text-white truncate">All Stages</button>
               <button onclick="setStageFilter('Pre')" id="flt-Pre" class="py-1 px-1.5 rounded-lg text-[11px] font-semibold bg-sky-50 text-sky-800 hover:bg-sky-100 truncate">Pre-Task</button>
@@ -531,7 +544,6 @@
               <button onclick="setStageFilter('Post')" id="flt-Post" class="py-1 px-1.5 rounded-lg text-[11px] font-semibold bg-rose-50 text-rose-800 hover:bg-rose-100 truncate">Post-Task</button>
             </div>
 
-            <!-- Row B: Key Language Focus Filter Pills -->
             <div class="grid grid-cols-6 gap-1">
               <button onclick="setSkillFilter('Listening')" id="skl-Listening" class="py-1 px-1 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-transparent truncate" title="Listening">👂 List.</button>
               <button onclick="setSkillFilter('Speaking')" id="skl-Speaking" class="py-1 px-1 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-transparent truncate" title="Speaking">🗣️ Speak</button>
@@ -541,7 +553,6 @@
               <button onclick="setSkillFilter('Vocab')" id="skl-Vocab" class="py-1 px-1 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-transparent truncate" title="Vocabulary">🔤 Vocab</button>
             </div>
 
-            <!-- Row C: Compact Dropdowns for Modality & Control + Match Count -->
             <div class="grid grid-cols-12 gap-1.5 items-center pt-0.5">
               <select id="sel-mod-filter" onchange="setModalityFilter(this.value)" aria-label="Filter by Learning Modality"
                       class="col-span-5 h-7 px-2 text-[11px] font-semibold bg-slate-50 border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:ring-1 focus:ring-teal-600">
@@ -568,11 +579,11 @@
           <div id="activity-library-list" class="flex-1 overflow-y-auto pane-scroll p-3 space-y-2.5"></div>
         </div>
 
-        <!-- TAB 2: 6 PEDAGOGICAL PATHWAY BLUEPRINTS -->
+        <!-- TAB 2: 6 LESSON FRAME BLUEPRINTS -->
         <div id="left-frameworks-view" class="hidden flex-1 overflow-y-auto pane-scroll p-3 space-y-2.5">
           <div class="mb-2 flex items-center justify-between gap-2 px-1">
-            <span class="text-[11px] font-bold text-slate-500">Not sure which fits?</span>
-            <button onclick="openPrescriberModal()" class="text-[11px] font-bold text-indigo-700 hover:underline">🧭 Open Likert Prescriber</button>
+            <span class="text-[11px] font-bold text-slate-500">Not sure which frame fits?</span>
+            <button onclick="openPrescriberModal()" class="text-[11px] font-bold text-indigo-700 hover:underline">🧭 Open Frame Prescriber</button>
           </div>
           <div id="framework-list" class="space-y-2.5"></div>
         </div>
@@ -630,10 +641,10 @@
         <div id="unified-copilot-strip" class="bg-white rounded-2xl border border-teal-200 p-3 shadow-2xs space-y-2 no-print">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
-              <span id="copilot-heading" class="text-xs font-extrabold text-teal-900">🎓 KSA & Pathway Alignment Co-Pilot</span>
+              <span id="copilot-heading" class="text-xs font-extrabold text-teal-900">🎓 KSA & Lesson Frame Co-Pilot</span>
               <span id="audit-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">Empty Canvas</span>
             </div>
-            <span id="copilot-summary-msg" class="text-xs text-slate-600 truncate">Adopt a block or pick an example preset to begin.</span>
+            <span id="copilot-summary-msg" class="text-xs text-slate-600 truncate">Open 🧭 Prescribe, load an example preset, or adopt a starter block.</span>
           </div>
           <div id="copilot-chips-row" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
         </div>
@@ -752,30 +763,66 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODAL 0: 3-LEVEL LIKERT PATHWAY & SEQUENCE PRESCRIBER (+ N/A / NULL)    -->
+  <!-- MODAL 0: 3-STAGE RECOMMENDED LESSON FRAME PRESCRIBER                    -->
   <!-- ======================================================================= -->
   <div id="prescriber-modal" class="fixed inset-0 z-50 hidden bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden flex flex-col max-h-[88vh]">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
       <div class="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
         <div>
-          <h3 class="text-base font-extrabold text-slate-900">🧭 Classroom Need & Pathway Prescriber</h3>
-          <p class="text-xs text-slate-500">Rate how strongly each classroom condition applies today. Unselected items stay neutral (null).</p>
+          <h3 class="text-base font-extrabold text-slate-900">🧭 Recommended Lesson Frame Prescriber</h3>
+          <p class="text-xs text-slate-500">1. Class Context → 2. Core Language Focus → 3. Diagnostic Survey (unselected items stay neutral).</p>
         </div>
         <button onclick="closePrescriberModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60">✕</button>
       </div>
 
       <div class="p-5 overflow-y-auto flex-1 pane-scroll space-y-4">
-        <div id="prescriber-items-list" class="space-y-2.5"></div>
+        <!-- STEP 1: CLASS CONTEXT (WHO & WHERE — SYNCED WITH WORKSPACE & EXPORT) -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-teal-800">Step 1 · Class Context (Synced with Export)</span>
+            <span id="presc-time-summary" class="text-[11px] font-bold text-slate-600">1 × 40m = 40m</span>
+          </div>
 
-        <!-- Live Prescription Recommendation Box -->
-        <div id="prescriber-result-box" class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-800">Recommended Pathway</span>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="toggleConstraintFromModal('fixedRows')" id="mpill-rows" class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition">🪑 Fixed Seating Rows</button>
+            <button type="button" onclick="toggleConstraintFromModal('noDevices')" id="mpill-devices" class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition">📵 No iPads / Devices</button>
+            <button type="button" onclick="toggleConstraintFromModal('l1Buffer')" id="mpill-l1" class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition">🇭🇰 Cantonese L1 Buffer</button>
+            <button type="button" onclick="toggleConstraintFromModal('senSupport')" id="mpill-sen" class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition">🧩 SEN / Mixed Ability</button>
+            <button type="button" onclick="toggleConstraintFromModal('kinestheticNeed')" id="mpill-kin" class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition">🏃 High-Energy / ADHD</button>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Custom Class Rules / Context Notes (Exported)</label>
+            <input id="presc-class-rules" type="text" oninput="syncRulesFromModal(this.value)"
+                   placeholder="e.g., BYOD tablets allowed for research; 2 SEN students with peer buddies; strict English-only zone"
+                   class="w-full h-8 px-2.5 text-xs bg-white border border-slate-300 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          </div>
+        </div>
+
+        <!-- STEP 2: CORE LANGUAGE FOCUS (GATES THE SURVEY ITEMS BELOW) -->
+        <div class="p-3.5 rounded-2xl bg-amber-50/50 border border-amber-200 space-y-2">
+          <span class="block text-xs font-extrabold uppercase tracking-wider text-amber-900">Step 2 · Core Language Focus</span>
+          <div class="flex flex-wrap gap-1.5" id="presc-strand-pills"></div>
+        </div>
+
+        <!-- STEP 3: DIAGNOSTIC SURVEY (FILTERED BY STEP 2, 3-LEVEL + N/A + NULL) -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-900">Step 3 · Diagnostic Survey (Rate What Applies Today)</span>
             <button type="button" onclick="resetPrescriberRatings()" class="text-[11px] font-semibold text-slate-500 hover:text-slate-800 underline">Clear All Ratings</button>
           </div>
-          <div id="prescriber-rec-title" class="text-sm font-extrabold text-slate-950"></div>
+          <div id="prescriber-items-list" class="space-y-2"></div>
+        </div>
+
+        <!-- RECOMMENDED LESSON FRAME CARD -->
+        <div id="prescriber-result-box" class="p-4 rounded-2xl bg-indigo-50/80 border-2 border-indigo-300 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-indigo-700 text-white text-[10px] font-extrabold uppercase tracking-wider">Recommended Lesson Frame</span>
+            <span id="prescriber-runner-up" class="text-[11px] font-semibold text-indigo-800"></span>
+          </div>
+          <div id="prescriber-rec-title" class="text-base font-extrabold text-slate-950"></div>
           <p id="prescriber-rec-why" class="text-xs text-slate-700 leading-relaxed"></p>
-          <div id="prescriber-rec-blocks" class="text-[11px] text-indigo-950 bg-white/80 border border-indigo-200/80 rounded-xl p-2.5"></div>
+          <div id="prescriber-rec-blocks" class="text-xs text-indigo-950 bg-white border border-indigo-200 rounded-xl p-3 space-y-1"></div>
         </div>
       </div>
 
@@ -783,7 +830,7 @@
         <button onclick="closePrescriberModal()" class="px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-200/60 rounded-xl">Close</button>
         <div class="flex flex-wrap items-center gap-2">
           <button onclick="applyPrescriber(false)" class="px-3.5 py-2 text-xs font-bold bg-indigo-100 hover:bg-indigo-200 text-indigo-950 border border-indigo-300 rounded-xl transition">
-            ✨ Switch Pathway & Toggles Only
+            ✨ Switch Frame & Settings Only
           </button>
           <button onclick="applyPrescriber(true)" class="px-4 py-2 text-xs font-bold bg-teal-700 hover:bg-teal-800 text-white rounded-xl shadow-2xs transition">
             📋 Load Recommended Sequence
@@ -818,7 +865,7 @@
             <p id="board-goal-text" class="mt-2 font-serif text-lg lg:text-xl text-white leading-snug"></p>
           </div>
           <div class="pt-3 border-t border-slate-800">
-            <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-400">✅ KSA "I Can" Criteria</span>
+            <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-400">✅ Students Will Be Able To:</span>
             <ul id="board-ican-list" class="mt-2 space-y-2 text-sm text-slate-200 leading-relaxed"></ul>
           </div>
         </div>
@@ -918,7 +965,7 @@
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
         <div>
           <h3 class="text-base font-extrabold text-slate-900">Formatted HK Lesson Plan Export</h3>
-          <p class="text-xs text-slate-500">Includes structured design rationale, sequence, checkpoints, homework & AI skill handoffs.</p>
+          <p class="text-xs text-slate-500">Exports complete Class Context, KSA outcomes, sequence, rationale & AI skill handoffs.</p>
         </div>
         <button onclick="closeExportModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60">✕</button>
       </div>
@@ -1056,8 +1103,8 @@
   <!-- JAVASCRIPT ENGINE                                                       -->
   <!-- ======================================================================= -->
   <script>
-    const STORAGE_KEY = 'elt_lesson_studio_v8_state';
-    const TOUR_SEEN_KEY = 'elt_lesson_studio_v8_tour_seen';
+    const STORAGE_KEY = 'elt_lesson_studio_v9_state';
+    const TOUR_SEEN_KEY = 'elt_lesson_studio_v9_tour_seen';
 
     // -------------------------------------------------------------------------
     // 1. 2-TIER HK EDB LANGUAGE FOCUS TAXONOMY (WITH "OTHER" OPTION)
@@ -1102,7 +1149,7 @@
     };
 
     // -------------------------------------------------------------------------
-    // 2. MULTI-THEORY LESSON PATHWAYS (PLAIN-ENGLISH SUBTITLES)
+    // 2. MULTI-THEORY LESSON FRAMES (PLAIN-ENGLISH SUBTITLES)
     // -------------------------------------------------------------------------
     const THEORY_FRAMEWORKS = {
       pwp: {
@@ -1210,67 +1257,94 @@
     };
 
     // -------------------------------------------------------------------------
-    // 3. 3-LEVEL LIKERT PRESCRIBER ITEMS (null = unanswered, 0 = N/A, 1 = Somewhat, 2 = Strongly)
+    // 3. GATED DIAGNOSTIC SURVEY ITEMS (FILTERED BY CORE LANGUAGE FOCUS)
+    //    strands: ['ALL'] or specific strands from ['Speaking', 'Reading', 'Writing', 'Listening', 'Grammar & Vocab']
     // -------------------------------------------------------------------------
     const PRESCRIBER_ITEMS = [
+      // General Teaching Style & Readiness Items (Shown for ALL strands)
       {
-        id: 'p_new_input',
-        label: 'New language or text pattern from scratch',
-        hint: 'Students are meeting this grammar rule, vocabulary set, or text type for the first time and need clear modeling.',
+        id: 'p_guided_model_first',
+        strands: ['ALL'],
+        label: 'Clear teacher modeling & worked examples first',
+        hint: 'Students are unfamiliar with today’s target and benefit from seeing a model before trying on their own.',
         weights: { ppp: 2, genre: 1.5, pwp: 0.5 },
-        blocks: ['inst_explicit_grammar', 'drill_substitution', 'while_pic_caption', 'post_hinge_quiz']
+        blocksByStrand: {
+          Speaking: ['inst_pragmatic_contrast', 'pre_fishbowl_demo', 'while_roleplay_twist', 'post_error_board'],
+          Reading: ['inst_board_thinkaloud', 'drill_reading_mcq', 'while_flow_map', 'post_exit_ticket'],
+          Writing: ['inst_board_thinkaloud', 'while_genre_deconstruct', 'while_sentence_combine', 'post_two_stars'],
+          Listening: ['inst_video_clip', 'drill_listening_cloze', 'while_jigsaw_listening', 'post_exit_ticket'],
+          'Grammar & Vocab': ['inst_explicit_grammar', 'drill_substitution', 'while_pic_caption', 'post_hinge_quiz']
+        }
       },
       {
-        id: 'p_prior_familiarity',
-        label: 'Prior familiarity / rule fatigue',
-        hint: 'Students already know the basic rule, so lecturing on grammar first will bore them.',
-        weights: { esa: 2, kolb: 1.5, pwp: 1 },
-        blocks: ['pre_open_schema', 'while_dictogloss', 'inst_pragmatic_contrast', 'post_error_board']
+        id: 'p_try_before_rule',
+        strands: ['ALL'],
+        label: 'Diagnostic "try first" / experience before explanation',
+        hint: 'Students already have partial familiarity or repeat fossilized habits, so testing real use first reveals what to upgrade.',
+        weights: { kolb: 2, esa: 1.8, pwp: 0.8 },
+        blocksByStrand: {
+          Speaking: ['pre_open_schema', 'while_cold_roleplay', 'post_kolb_debrief', 'inst_pragmatic_contrast'],
+          Reading: ['pre_prediction_box', 'drill_skim_scan', 'while_jigsaw', 'post_exit_ticket'],
+          Writing: ['pre_l1_brainstorm', 'while_pic_caption', 'post_error_board', 'post_two_stars'],
+          Listening: ['pre_prediction_box', 'while_dictogloss', 'inst_video_clip', 'post_error_board'],
+          'Grammar & Vocab': ['while_cold_roleplay', 'post_kolb_debrief', 'inst_explicit_grammar', 'post_hinge_quiz']
+        }
       },
       {
-        id: 'p_fossilized_errors',
-        label: 'Repeated mistakes in real speaking or writing',
-        hint: 'Students pass worksheets yet still make the same slips when communicating freely.',
-        weights: { kolb: 2, esa: 1.5, ppp: 0.5 },
-        blocks: ['while_cold_roleplay', 'post_kolb_debrief', 'inst_explicit_grammar', 'post_error_board']
+        id: 'p_inductive_patterns',
+        strands: ['ALL'],
+        label: 'Inductive pattern discovery from clues or examples',
+        hint: 'You want students to sort examples, spot text clues, or analyze patterns themselves before summarizing the rule.',
+        weights: { fiveE: 2.2, genre: 0.8, esa: 0.6 },
+        blocksByStrand: {
+          Speaking: ['pre_scrambled_strips', 'drill_semantic_cline', 'inst_pragmatic_contrast', 'while_pyramid_consensus'],
+          Reading: ['pre_prediction_box', 'drill_corpus_sort', 'drill_reading_mcq', 'while_flow_map'],
+          Writing: ['drill_corpus_sort', 'while_genre_deconstruct', 'while_sentence_combine', 'post_two_stars'],
+          Listening: ['pre_prediction_box', 'while_video_reaction', 'while_dictogloss', 'post_error_board'],
+          'Grammar & Vocab': ['pre_scrambled_strips', 'drill_corpus_sort', 'inst_explicit_grammar', 'while_sentence_combine']
+        }
+      },
+      // Strand-Specific Diagnostic Items
+      {
+        id: 'p_speak_fluency',
+        strands: ['Speaking'],
+        label: 'Build real-time speaking fluency & turn-taking',
+        hint: 'Students hesitate or give one-word answers and need repeated, low-anxiety oral practice.',
+        weights: { pwp: 2, esa: 1.2 },
+        blocksByStrand: {
+          Speaking: ['pre_fishbowl_demo', 'while_432_fluency', 'while_infogap', 'post_elevator_pitch']
+        }
       },
       {
-        id: 'p_inductive_discovery',
-        label: 'Discovering patterns before rule explanation',
-        hint: 'You want learners to sort examples or test clues first and deduce how the language works.',
-        weights: { fiveE: 2.2, kolb: 1, esa: 0.5 },
-        blocks: ['pre_prediction_box', 'drill_corpus_sort', 'inst_explicit_grammar', 'while_sentence_combine']
+        id: 'p_read_listen_strategy',
+        strands: ['Reading', 'Listening'],
+        label: 'Break slow word-by-word decoding / translation habits',
+        hint: 'Students get stuck on unknown words instead of scanning for key evidence, gist, or speaker tone.',
+        weights: { pwp: 2, fiveE: 1 },
+        blocksByStrand: {
+          Reading: ['pre_prediction_box', 'drill_skim_scan', 'drill_reading_mcq', 'while_jigsaw'],
+          Listening: ['pre_prediction_box', 'inst_video_clip', 'while_video_reaction', 'while_jigsaw_listening']
+        }
       },
       {
-        id: 'p_genre_literacy',
-        label: 'Building a specific reading or writing text type',
-        hint: 'Lesson centers on a story climax, notice, letter, or persuasive flyer structure.',
-        weights: { genre: 2.2, ppp: 0.5 },
-        blocks: ['inst_picture_prompt', 'inst_board_thinkaloud', 'while_genre_deconstruct', 'post_two_stars']
+        id: 'p_write_genre_craft',
+        strands: ['Writing'],
+        label: 'Scaffold text structure, cohesion & paragraph drafting',
+        hint: 'Students need a clear model text, sentence combining, or storyboard before writing independently.',
+        weights: { genre: 2.3, ppp: 0.7 },
+        blocksByStrand: {
+          Writing: ['inst_picture_prompt', 'while_genre_deconstruct', 'while_story_chain', 'post_two_stars']
+        }
       },
       {
-        id: 'p_quiet_class',
-        label: 'Quiet, shy, or low-confidence speakers',
-        hint: 'Students hesitate to speak in front of the class and need low-burden pair rehearsal.',
-        weights: { pwp: 1.5, esa: 1, ppp: 0.5 },
-        constraints: { l1Buffer: true },
-        blocks: ['pre_l1_brainstorm', 'pre_fishbowl_demo', 'while_infogap', 'post_two_stars']
-      },
-      {
-        id: 'p_high_energy_adhd',
-        label: 'High-energy, ADHD, or restless learners',
-        hint: 'Students lose focus during long teacher talk and need short timed bursts or physical/tactile tasks.',
-        weights: { kolb: 1.2, esa: 1.2, pwp: 1 },
-        constraints: { kinestheticNeed: true },
-        blocks: ['pre_choral_drill', 'drill_unscramble', 'while_running_dictation', 'post_hinge_quiz']
-      },
-      {
-        id: 'p_mixed_sen',
-        label: 'Wide mixed-ability / SEN support needs',
-        hint: 'Readiness varies sharply and requires clear step-by-step scaffolds plus stretch options.',
-        weights: { ppp: 1.3, genre: 1.3, pwp: 0.8 },
-        constraints: { senSupport: true },
-        blocks: ['inst_board_thinkaloud', 'drill_reading_mcq', 'while_flow_map', 'post_exit_ticket']
+        id: 'p_gram_vocab_accuracy',
+        strands: ['Grammar & Vocab'],
+        label: 'High morphological accuracy & collocation precision',
+        hint: 'Focus is on clean form, tense/modal accuracy, and exam-ready precision verified by quick checks.',
+        weights: { ppp: 2.2, fiveE: 0.6 },
+        blocksByStrand: {
+          'Grammar & Vocab': ['inst_explicit_grammar', 'drill_textbook_gapfill', 'drill_unscramble', 'post_hinge_quiz']
+        }
       }
     ];
 
@@ -1496,8 +1570,6 @@
           stretch: 'Include word-family derivatives (noun/verb/adj) and an idiomatic collocation in Quadrant 2.'
         }
       },
-
-      // CONTROLLED DRILLS & GUIDED PRACTICE ("WE DO") (9)
       {
         id: 'drill_textbook_gapfill',
         title: 'Textbook Grammar / Structure Gap-Fill Exercise',
@@ -1732,8 +1804,6 @@
           stretch: 'Answer 2 synthesis clues requiring combining facts from two separate paragraphs.'
         }
       },
-
-      // PRE-TASKS (7)
       {
         id: 'pre_choral_drill',
         title: 'Rhythmic Jazz Chant & Gesture Warm-Up',
@@ -1916,8 +1986,6 @@
           stretch: 'Propose both a likely outcome and a surprise twist using {focus}.'
         }
       },
-
-      // WHILE-TASKS / PRODUCTION ("YOU DO") (18)
       {
         id: 'while_pic_caption',
         title: 'Picture Prompt Captioning & Speech-Bubble Dialogue',
@@ -2412,8 +2480,6 @@
           stretch: 'Add a persuasive counter-argument ("Think it’s too hard? Try...") and deliver a 30s spoken pitch.'
         }
       },
-
-      // POST-TASKS (7)
       {
         id: 'post_hinge_quiz',
         title: 'Mini-Whiteboard 3-Item Hinge Check',
@@ -2605,8 +2671,11 @@
       blank: {
         framework: 'pwp',
         band: 'P4-P6',
+        periodCount: 1,
+        minsPerPeriod: 40,
         duration: 40,
         topic: '',
+        classRules: '',
         langStrand: 'Speaking',
         langSubskill: 'Functional Exchanges (Requests, Advice, Apologies)',
         langSubskillCustom: '',
@@ -2628,20 +2697,23 @@
       p4_canteen: {
         framework: 'ppp',
         band: 'P4-P6',
+        periodCount: 1,
+        minsPerPeriod: 40,
         duration: 40,
         topic: 'Ordering food & drinks at a HK cha chaan teng',
+        classRules: 'Seated pairs in fixed rows; bilingual menu card permitted for Emerging learners.',
         langStrand: 'Speaking',
         langSubskill: 'Functional Exchanges (Requests, Advice, Apologies)',
         langSubskillCustom: '',
         lang: "Polite requests ('Could I have...?') & count/non-count food nouns",
-        knowledgeObj: "Understand how to pair countable and uncountable food nouns with quantifiers ('a bowl/glass/slice of') in polite requests.",
+        knowledgeObj: "understand how to pair countable and uncountable food nouns with quantifiers ('a bowl/glass/slice of') in polite requests",
         verb: 'Negotiate|3',
         verbCustom: '',
         target: 'food & drink orders using polite requests and quantifiers',
         criterion: 'in seated pairs using a bilingual-glossed menu card, completing at least 3 accurate turns',
         edbValue: 'Respect for Others',
         edbValueCustom: '',
-        attitudeDesc: 'Use polite softening phrases and listen attentively to service staff and peers during role-play.',
+        attitudeDesc: 'use polite softening phrases and listen attentively to service staff and peers during role-play',
         constraints: { fixedRows: true, noDevices: true, l1Buffer: true, senSupport: true, kinestheticNeed: false },
         splitIndex: null,
         checkpoints: [
@@ -2704,20 +2776,23 @@
       s1_eco: {
         framework: 'genre',
         band: 'S1-S3',
+        periodCount: 1,
+        minsPerPeriod: 40,
         duration: 40,
         topic: 'Green Campus & Reducing Plastic Waste in Hong Kong',
+        classRules: 'English-only drafting gate before colored markers are distributed.',
         langStrand: 'Writing',
         langSubskill: 'Genre Conventions & Register (Story, Letter, Notice)',
         langSubskillCustom: '',
         lang: "Modals of obligation/advice ('should', 'must', 'ought to') & persuasive imperatives",
-        knowledgeObj: "Distinguish degrees of obligation and advice ('must' vs. 'ought to / should') in persuasive public notices.",
+        knowledgeObj: "distinguish degrees of obligation and advice ('must' vs. 'ought to / should') in persuasive public notices",
         verb: 'Compose|3',
         verbCustom: '',
         target: 'a persuasive eco-campaign slogan and 3 actionable tips using modals',
         criterion: 'in trios on an A4 flyer, incorporating at least 3 distinct modal verbs accurately',
         edbValue: 'Responsibility',
         edbValueCustom: '',
-        attitudeDesc: 'Demonstrate civic and environmental responsibility by proposing practical waste-reduction actions for school.',
+        attitudeDesc: 'demonstrate civic and environmental responsibility by proposing practical waste-reduction actions for school',
         constraints: { fixedRows: true, noDevices: true, l1Buffer: false, senSupport: false, kinestheticNeed: true },
         splitIndex: null,
         checkpoints: [
@@ -2773,20 +2848,23 @@
       s2_mystery: {
         framework: 'genre',
         band: 'S1-S3',
+        periodCount: 2,
+        minsPerPeriod: 35,
         duration: 70,
         topic: 'A Midnight Mystery on the Star Ferry (Narrative Writing)',
+        classRules: 'Double period (2 × 35m); Lesson 1 ends after sentence unscrambling.',
         langStrand: 'Writing',
         langSubskill: 'Sentence Structure & Clause Combining',
         langSubskillCustom: '',
         lang: 'Past continuous vs. past simple for interrupted actions & sensory adjectives',
-        knowledgeObj: 'Understand how past continuous sets background atmosphere while past simple signals a sudden interrupting event.',
+        knowledgeObj: 'understand how past continuous sets background atmosphere while past simple signals a sudden interrupting event',
         verb: 'Compose|3',
         verbCustom: '',
         target: 'a suspenseful 2-paragraph story climax contrasting past continuous and past simple',
         criterion: 'in pairs using a 4-panel comic prompt, with at least 3 accurate interrupted-action clauses',
         edbValue: 'Unity',
         edbValueCustom: '',
-        attitudeDesc: 'Collaborate constructively with a writing partner to co-plan plot tension and give encouraging peer feedback.',
+        attitudeDesc: 'collaborate constructively with a writing partner to co-plan plot tension and give encouraging peer feedback',
         constraints: { fixedRows: true, noDevices: true, l1Buffer: true, senSupport: true, kinestheticNeed: false },
         splitIndex: 3,
         checkpoints: [
@@ -2820,20 +2898,23 @@
       s2_kolb_dilemma: {
         framework: 'kolb',
         band: 'S1-S3',
+        periodCount: 1,
+        minsPerPeriod: 40,
         duration: 40,
         topic: 'Handling Rush-Hour Priority Seat & Speakerphone Dilemmas on the MTR',
+        classRules: 'No script cards allowed during Round 1 Cold Role-Play.',
         langStrand: 'Speaking',
         langSubskill: 'Functional Exchanges (Requests, Advice, Apologies)',
         langSubskillCustom: '',
         lang: "Polite indirect requests ('Would you mind + -ing?') & second conditional ('If I were...')",
-        knowledgeObj: "Recognize how indirect phrasing ('Would you mind...') softens requests and avoids conflict in public spaces.",
+        knowledgeObj: "recognize how indirect phrasing ('Would you mind...') softens requests and avoids conflict in public spaces",
         verb: 'Negotiate|3',
         verbCustom: '',
         target: 'polite de-escalation responses in public transport dilemmas',
         criterion: 'through an experiential role-play, debrief reflection, and second-round re-test',
         edbValue: 'Empathy',
         edbValueCustom: '',
-        attitudeDesc: 'Show empathy and civic consideration toward fellow commuters when addressing shared public-space conflicts.',
+        attitudeDesc: 'show empathy and civic consideration toward fellow commuters when addressing shared public-space conflicts',
         constraints: { fixedRows: true, noDevices: true, l1Buffer: true, senSupport: false, kinestheticNeed: true },
         splitIndex: null,
         checkpoints: [
@@ -2872,16 +2953,16 @@
       },
       {
         targetId: 'tour-target-context',
-        tag: 'Step 2 of 7 · Focus & KSA',
-        title: 'Set Language Focus & KSA Objectives (Including "Other")',
-        desc: 'Pick your Main Strand (Speaking, Reading, Writing, Listening, or Grammar & Vocab) and Sub-Skill, type your {focus} language items, and fill in Knowledge, Skills, and EDB Priority Value (Attitude)—or select "Other" to type your own.',
+        tag: 'Step 2 of 7 · Class Context & KSA Outcomes',
+        title: 'Set Class Context, Language Focus & "Students Will Be Able To:" Outcomes',
+        desc: 'Configure your grade band, period count (1×, 2×, 3× of 30–60m), classroom toggles, custom class rules, language focus, and KSA outcomes under the shared "Students will be able to:" stem.',
         showLoadDemoBtn: false
       },
       {
         targetId: 'tour-target-pathway',
-        tag: 'Step 3 of 7 · Pathways & Prescriber',
-        title: 'Choose a Pathway—or Click "🧭 Prescribe" to Rate Classroom Needs',
-        desc: 'Pick a pathway directly or click 🧭 Prescribe to rate classroom conditions on a 3-level scale (N/A · Somewhat · Strongly; unanswered items stay neutral) for a tailored recommendation.',
+        tag: 'Step 3 of 7 · Lesson Frames & Prescriber',
+        title: 'Choose a Frame—or Click "🧭 Prescribe" for a Recommended Lesson Frame',
+        desc: 'Pick a lesson frame directly or click 🧭 Prescribe to walk through Class Context → Core Language Focus → Diagnostic Survey (unselected items stay neutral) for a tailored recommendation.',
         showLoadDemoBtn: false
       },
       {
@@ -2894,7 +2975,7 @@
       {
         targetId: 'tour-target-bottom',
         tag: 'Step 5 of 7 · Verification & Homework',
-        title: 'Add Synced Checkpoints (Meaning/Task Checks) & Homework',
+        title: 'Add Synced Checkpoints & Homework',
         desc: 'Click the highlighted bottom tabs anytime to open Checkpoints & Goal Checks (which flag directly onto your timeline and projector board) or assign tiered Homework & Extension tasks.',
         showLoadDemoBtn: false
       },
@@ -3010,8 +3091,11 @@
       controlFilter: 0,
       searchQuery: '',
       band: 'P4-P6',
+      periodCount: 1,
+      minsPerPeriod: 40,
       duration: 40,
       topic: '',
+      classRules: '',
       langStrand: 'Speaking',
       langSubskill: 'Functional Exchanges (Requests, Advice, Apologies)',
       langSubskillCustom: '',
@@ -3061,7 +3145,7 @@
     function getResolvedVerb() {
       const [verbWord, tierStr] = state.verb.split('|');
       const resolved = verbWord === 'OTHER'
-        ? (state.verbCustom.trim() || 'Apply')
+        ? (state.verbCustom.trim() || 'apply')
         : verbWord;
       return { word: resolved, tier: Number(tierStr) || 2 };
     }
@@ -3079,8 +3163,11 @@
           theoryFramework: state.theoryFramework,
           ksaMinimal: state.ksaMinimal,
           band: state.band,
+          periodCount: state.periodCount,
+          minsPerPeriod: state.minsPerPeriod,
           duration: state.duration,
           topic: state.topic,
+          classRules: state.classRules,
           langStrand: state.langStrand,
           langSubskill: state.langSubskill,
           langSubskillCustom: state.langSubskillCustom,
@@ -3118,6 +3205,10 @@
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== 'object') return false;
         Object.assign(state, parsed);
+        state.periodCount = parsed.periodCount || 1;
+        state.minsPerPeriod = parsed.minsPerPeriod || 40;
+        state.duration = state.periodCount * state.minsPerPeriod;
+        state.classRules = parsed.classRules || '';
         state.prescriberRatings = parsed.prescriberRatings || {};
         state.sequence = (state.sequence || []).map(item => ({
           ...item,
@@ -3138,7 +3229,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // 8. 3-LEVEL LIKERT PRESCRIBER ENGINE (null | 0 | 1 | 2)
+    // 8. 3-STAGE RECOMMENDED LESSON FRAME PRESCRIBER
     // -------------------------------------------------------------------------
     function openPrescriberModal() {
       renderPrescriberModal();
@@ -3149,8 +3240,25 @@
       document.getElementById('prescriber-modal').classList.add('hidden');
     }
 
+    function toggleConstraintFromModal(key) {
+      toggleConstraint(key);
+      renderPrescriberModal();
+    }
+
+    function syncRulesFromModal(val) {
+      state.classRules = val;
+      const mainInp = document.getElementById('ctx-class-rules');
+      if (mainInp) mainInp.value = val;
+      persistState();
+    }
+
+    function setStrandFromModal(strand) {
+      document.getElementById('ctx-lang-strand').value = strand;
+      handleStrandChange(strand);
+      renderPrescriberModal();
+    }
+
     function setPrescriberRating(itemId, val) {
-      // Clicking the already-selected value clears it back to null (unanswered)
       if (state.prescriberRatings[itemId] === val) {
         state.prescriberRatings[itemId] = null;
       } else {
@@ -3168,27 +3276,69 @@
 
     function computePrescription() {
       const scores = { pwp: 1, ppp: 1, esa: 1, genre: 1, fiveE: 1, kolb: 1 };
-      const blockCounts = {};
-      const suggestedConstraints = {};
-      const highFactors = [];
+      const strand = state.langStrand || 'Speaking';
+      const totalMins = state.duration;
+      const reasons = [];
 
-      PRESCRIBER_ITEMS.forEach(item => {
+      // 1. Read Period Count & Duration Range (1, 2, or 3 periods of 30–60 mins)
+      if (state.periodCount === 1 && totalMins <= 40) {
+        scores.ppp += 0.9;
+        scores.pwp += 0.9;
+        scores.fiveE -= 0.6;
+        scores.kolb -= 0.4;
+        reasons.push(`tight single period (${totalMins}m) favors a streamlined 4-step sequence`);
+      } else if (state.periodCount >= 2 || totalMins >= 70) {
+        scores.genre += 0.8;
+        scores.fiveE += 0.9;
+        scores.kolb += 0.9;
+        reasons.push(`${state.periodCount} periods (${totalMins}m total) gives runway for multi-stage inquiry, drafting, or reflection`);
+      }
+
+      // 2. Read Class Context Toggles
+      if (state.constraints.senSupport) {
+        scores.ppp += 1.0;
+        scores.genre += 1.0;
+        reasons.push('SEN / mixed-ability support benefits from explicit modeling and stepped scaffolding');
+      }
+      if (state.constraints.kinestheticNeed) {
+        scores.kolb += 0.8;
+        scores.esa += 0.8;
+        scores.pwp += 0.6;
+        reasons.push('high-energy / ADHD profile favors active, tactile, and short timed turns');
+      }
+      if (state.constraints.l1Buffer) {
+        scores.pwp += 0.6;
+        scores.genre += 0.5;
+      }
+
+      // 3. Read Core Language Focus Strand
+      if (strand === 'Writing') scores.genre += 1.4;
+      else if (strand === 'Speaking') scores.pwp += 1.0;
+      else if (strand === 'Grammar & Vocab') scores.ppp += 1.0;
+
+      // 4. Read Gated Diagnostic Survey Ratings (null & 0 stay neutral)
+      const visibleItems = PRESCRIBER_ITEMS.filter(
+        it => it.strands.includes('ALL') || it.strands.includes(strand)
+      );
+
+      let chosenBlocks = null;
+      let highestBlockWeight = 0;
+
+      visibleItems.forEach(item => {
         const r = state.prescriberRatings[item.id];
         if (r === null || r === undefined || r === 0) return;
 
-        if (r === 2) highFactors.push(item.label);
+        if (r === 2) reasons.push(item.label.toLowerCase());
 
         Object.entries(item.weights || {}).forEach(([fwKey, w]) => {
           scores[fwKey] = (scores[fwKey] || 0) + (r * w);
         });
 
-        if (r === 2 && item.constraints) {
-          Object.assign(suggestedConstraints, item.constraints);
+        const strandBlocks = item.blocksByStrand?.[strand] || item.blocksByStrand?.Speaking;
+        if (strandBlocks && r > highestBlockWeight) {
+          highestBlockWeight = r;
+          chosenBlocks = [...strandBlocks];
         }
-
-        (item.blocks || []).forEach(bid => {
-          blockCounts[bid] = (blockCounts[bid] || 0) + r;
-        });
       });
 
       const ranked = Object.entries(scores).sort((a, b) => b[1] - a[1]);
@@ -3197,24 +3347,69 @@
       const bestFw = THEORY_FRAMEWORKS[bestKey];
       const runnerFw = THEORY_FRAMEWORKS[runnerUpKey];
 
-      const topBlocks = Object.entries(blockCounts)
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 4)
-        .map(([bid]) => bid);
+      if (!chosenBlocks) {
+        const defaultByStrand = {
+          Speaking: ['pre_fishbowl_demo', 'while_infogap', 'post_error_board', 'post_exit_ticket'],
+          Reading: ['pre_prediction_box', 'drill_reading_mcq', 'while_flow_map', 'post_exit_ticket'],
+          Writing: ['inst_board_thinkaloud', 'while_genre_deconstruct', 'while_sentence_combine', 'post_two_stars'],
+          Listening: ['inst_video_clip', 'drill_listening_cloze', 'while_jigsaw_listening', 'post_exit_ticket'],
+          'Grammar & Vocab': ['inst_explicit_grammar', 'drill_substitution', 'while_pic_caption', 'post_hinge_quiz']
+        };
+        chosenBlocks = defaultByStrand[strand] || bestFw.blueprintBlocks;
+      }
 
-      const finalBlocks = topBlocks.length >= 3 ? topBlocks : bestFw.blueprintBlocks;
+      // Context-aware block substitutions for Fixed Rows / Kinesthetic
+      if (state.constraints.kinestheticNeed && chosenBlocks[2] === 'while_infogap') {
+        chosenBlocks[2] = 'while_row_bingo';
+      }
+      if (state.constraints.fixedRows && chosenBlocks[2] === 'while_jigsaw') {
+        chosenBlocks[2] = 'while_flow_map';
+      }
 
-      const whyText = highFactors.length > 0
-        ? `Top fit for "${bestFw.short}" (${bestFw.plainSubtitle}) based on strong emphasis on: ${highFactors.join('; ')}. Runner-up option: ${runnerFw.short}.`
-        : `Default balanced fit: "${bestFw.short}" (${bestFw.plainSubtitle}). Rate items above as "Somewhat" or "Strongly" to tailor the prescription.`;
+      const whyText = reasons.length > 0
+        ? `Fits ${strand} because ${reasons.slice(0, 3).join('; ')}.`
+        : `Balanced default frame for ${strand} (${state.periodCount} × ${state.minsPerPeriod}m). Rate items in Step 3 to customize further.`;
 
-      return { bestKey, bestFw, runnerFw, finalBlocks, suggestedConstraints, whyText };
+      return { bestKey, bestFw, runnerFw, chosenBlocks, whyText };
     }
 
     function renderPrescriberModal() {
-      const listEl = document.getElementById('prescriber-items-list');
-      listEl.innerHTML = PRESCRIBER_ITEMS.map(item => {
-        const cur = state.prescriberRatings[item.id]; // null | 0 | 1 | 2
+      document.getElementById('presc-time-summary').textContent =
+        `${state.periodCount} period${state.periodCount > 1 ? 's' : ''} × ${state.minsPerPeriod}m = ${state.duration}m`;
+      document.getElementById('presc-class-rules').value = state.classRules || '';
+
+      const pillMap = [
+        ['fixedRows', 'mpill-rows', 'bg-teal-600 text-white border-teal-700'],
+        ['noDevices', 'mpill-devices', 'bg-teal-600 text-white border-teal-700'],
+        ['l1Buffer', 'mpill-l1', 'bg-teal-600 text-white border-teal-700'],
+        ['senSupport', 'mpill-sen', 'bg-purple-600 text-white border-purple-700'],
+        ['kinestheticNeed', 'mpill-kin', 'bg-orange-600 text-white border-orange-700']
+      ];
+      pillMap.forEach(([key, id, activeCls]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = state.constraints[key]
+          ? `px-2.5 py-1 rounded-lg text-xs font-bold border transition ${activeCls}`
+          : 'px-2.5 py-1 rounded-lg text-xs font-semibold border transition bg-white text-slate-600 border-slate-300 hover:bg-slate-100';
+      });
+
+      const strands = ['Speaking', 'Reading', 'Writing', 'Listening', 'Grammar & Vocab'];
+      document.getElementById('presc-strand-pills').innerHTML = strands.map(st => {
+        const active = state.langStrand === st;
+        return `
+          <button type="button" onclick="setStrandFromModal('${st}')"
+                  class="px-3 py-1 rounded-lg text-xs font-bold border transition ${active ? 'bg-amber-600 text-white border-amber-700 shadow-2xs' : 'bg-white text-slate-700 border-amber-200 hover:bg-amber-100/60'}">
+            ${st}
+          </button>
+        `;
+      }).join('');
+
+      const visibleItems = PRESCRIBER_ITEMS.filter(
+        it => it.strands.includes('ALL') || it.strands.includes(state.langStrand)
+      );
+
+      document.getElementById('prescriber-items-list').innerHTML = visibleItems.map(item => {
+        const cur = state.prescriberRatings[item.id];
         const mkBtn = (val, text, activeCls) => {
           const isSel = cur === val;
           return `
@@ -3240,28 +3435,34 @@
       }).join('');
 
       const pres = computePrescription();
+      document.getElementById('prescriber-runner-up').textContent = `Alternative: ${pres.runnerFw.short}`;
       document.getElementById('prescriber-rec-title').textContent =
-        `${pres.bestFw.name} · ${pres.bestFw.plainSubtitle}`;
+        `${pres.bestFw.plainSubtitle} (${pres.bestFw.short})`;
       document.getElementById('prescriber-rec-why').textContent = pres.whyText;
 
-      const blockNames = pres.finalBlocks
-        .map(bid => findActivityById(bid)?.title)
-        .filter(Boolean)
-        .map(t => interpolateText(t));
+      const blockCards = pres.chosenBlocks
+        .map(bid => findActivityById(bid))
+        .filter(Boolean);
 
-      document.getElementById('prescriber-rec-blocks').innerHTML =
-        `<strong>Suggested 4-Block Sequence:</strong> ${blockNames.map((n, i) => `${i + 1}. ${escapeHtml(n)}`).join(' → ')}`;
+      document.getElementById('prescriber-rec-blocks').innerHTML = `
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 mb-1">Suggested ${blockCards.length}-Step Sequence:</div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          ${blockCards.map((b, i) => `
+            <span class="px-2 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-[11px] font-semibold text-indigo-950">
+              ${i + 1}. ${escapeHtml(interpolateText(b.title))} (${b.mins}m)
+            </span>
+          `).join('<span class="text-indigo-400 font-bold">→</span>')}
+        </div>
+      `;
     }
 
     function applyPrescriber(replaceSequence) {
       const pres = computePrescription();
-      Object.assign(state.constraints, pres.suggestedConstraints);
-      updateConstraintPills();
       setTheoryFramework(pres.bestKey);
 
       if (replaceSequence) {
         state.splitIndex = null;
-        state.sequence = pres.finalBlocks.map((bid, idx) => {
+        state.sequence = pres.chosenBlocks.map((bid, idx) => {
           const lib = findActivityById(bid);
           return {
             uid: 'seq_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6),
@@ -3274,7 +3475,7 @@
           };
         });
         renderAll();
-        showToast(`Applied ${pres.bestFw.short} & loaded prescribed sequence`);
+        showToast(`Applied ${pres.bestFw.short} & loaded sequence`);
       } else {
         renderAll();
         showToast(`Switched to ${pres.bestFw.short} (kept existing timeline)`);
@@ -3378,7 +3579,7 @@
       renderUnifiedCopilot();
       renderScaffoldingColumn();
       persistState();
-      showToast(`Switched pathway to ${THEORY_FRAMEWORKS[fwId].short}`);
+      showToast(`Switched frame to ${THEORY_FRAMEWORKS[fwId].short}`);
     }
 
     function loadPreset(key, shouldToast = true) {
@@ -3387,8 +3588,11 @@
 
       state.theoryFramework = p.framework || 'pwp';
       state.band = p.band;
-      state.duration = p.duration;
+      state.periodCount = p.periodCount || 1;
+      state.minsPerPeriod = p.minsPerPeriod || 40;
+      state.duration = state.periodCount * state.minsPerPeriod;
       state.topic = p.topic;
+      state.classRules = p.classRules || '';
       state.langStrand = p.langStrand || 'Speaking';
       state.langSubskill = p.langSubskill || SUBSKILL_TAXONOMY[state.langStrand][0];
       state.langSubskillCustom = p.langSubskillCustom || '';
@@ -3436,12 +3640,12 @@
     function syncInputsFromState() {
       document.getElementById('theory-framework-select').value = state.theoryFramework;
       document.getElementById('ctx-band').value = state.band;
-      document.getElementById('ctx-duration-custom').value = state.duration;
-      const presetSel = document.getElementById('ctx-duration-preset');
-      const matchingOpt = Array.from(presetSel.options).find(o => Number(o.value) === Number(state.duration));
-      if (matchingOpt) presetSel.value = matchingOpt.value;
+      document.getElementById('ctx-period-count').value = String(state.periodCount || 1);
+      document.getElementById('ctx-mins-per-period').value = state.minsPerPeriod || 40;
+      document.getElementById('ctx-total-mins-lbl').textContent = `= ${state.duration}m`;
 
       document.getElementById('ctx-topic').value = state.topic;
+      document.getElementById('ctx-class-rules').value = state.classRules || '';
       document.getElementById('ctx-lang-strand').value = state.langStrand;
       document.getElementById('ctx-lang-subskill').value = state.langSubskill;
       document.getElementById('ctx-lang-subskill-custom').value = state.langSubskillCustom;
@@ -3466,9 +3670,23 @@
       updateCollapsedPreview();
     }
 
+    function syncPeriodStructure() {
+      const pCount = Math.max(1, Math.min(3, Number(document.getElementById('ctx-period-count').value) || 1));
+      const pMins = Math.max(30, Math.min(60, Number(document.getElementById('ctx-mins-per-period').value) || 40));
+      state.periodCount = pCount;
+      state.minsPerPeriod = pMins;
+      state.duration = pCount * pMins;
+      document.getElementById('ctx-total-mins-lbl').textContent = `= ${state.duration}m`;
+      updateCollapsedPreview();
+      renderPacingAndTimeline();
+      renderUnifiedCopilot();
+      persistState();
+    }
+
     function updateStateFromInputs() {
       state.band = document.getElementById('ctx-band').value;
       state.topic = document.getElementById('ctx-topic').value;
+      state.classRules = document.getElementById('ctx-class-rules').value;
       state.langStrand = document.getElementById('ctx-lang-strand').value;
       state.langSubskill = document.getElementById('ctx-lang-subskill').value;
       state.langSubskillCustom = document.getElementById('ctx-lang-subskill-custom').value;
@@ -3477,9 +3695,9 @@
       state.lang = document.getElementById('ctx-lang').value;
 
       const knowInput = document.getElementById('obj-knowledge');
-      const prevAutoKnow = prevLang ? `Understand the form, meaning, and usage of ${prevLang}.` : '';
+      const prevAutoKnow = prevLang ? `understand the form, meaning, and usage of ${prevLang}` : '';
       if (!knowInput.value || knowInput.value === prevAutoKnow) {
-        knowInput.value = state.lang ? `Understand the form, meaning, and usage of ${state.lang}.` : '';
+        knowInput.value = state.lang ? `understand the form, meaning, and usage of ${state.lang}` : '';
       }
 
       const targetInput = document.getElementById('obj-target');
@@ -3531,23 +3749,7 @@
       if (!el) return;
       const vObj = getResolvedVerb();
       const fw = THEORY_FRAMEWORKS[state.theoryFramework] || THEORY_FRAMEWORKS.pwp;
-      el.textContent = `${state.band} · ${fw.short} · ${state.langStrand} · ${state.topic || 'Untitled'} · Goal: ${vObj.word} ${state.target || state.lang || ''}`;
-    }
-
-    function syncDurationPreset(val) {
-      state.duration = Number(val);
-      document.getElementById('ctx-duration-custom').value = state.duration;
-      renderPacingAndTimeline();
-      renderUnifiedCopilot();
-      persistState();
-    }
-
-    function syncDurationCustom(val) {
-      const n = Math.max(10, Math.min(180, Number(val) || 40));
-      state.duration = n;
-      renderPacingAndTimeline();
-      renderUnifiedCopilot();
-      persistState();
+      el.textContent = `${state.band} · ${state.periodCount}×${state.minsPerPeriod}m · ${fw.short} · ${state.langStrand} · ${state.topic || 'Untitled'} · ${vObj.word.toLowerCase()} ${state.target || state.lang || ''}`;
     }
 
     function toggleConstraint(key) {
@@ -3838,7 +4040,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // 14. RENDERING: LEFT LIBRARY & 6 PATHWAY BLUEPRINTS
+    // 14. RENDERING: LEFT LIBRARY & 6 LESSON FRAME BLUEPRINTS
     // -------------------------------------------------------------------------
     function renderAll() {
       renderActivityLibrary();
@@ -3945,7 +4147,7 @@
               }).join('<span class="text-slate-400 text-[10px]">→</span>')}
             </div>
             <button onclick="applyFramework('${fw.id}')" class="w-full mt-1 py-2 rounded-xl bg-slate-900 hover:bg-teal-700 text-white text-xs font-bold transition">
-              Apply Pathway & Load Blueprint
+              Apply Frame & Load Blueprint
             </button>
           </div>
         `;
@@ -3992,7 +4194,7 @@
       const chips = [];
       let statusLabel = 'Aligned ✓';
       let statusCls = 'bg-emerald-100 text-emerald-800';
-      let summaryText = `Sequence supports ${state.langStrand} & "${verbWord}" cleanly.`;
+      let summaryText = `Sequence supports ${state.langStrand} & "${verbWord.toLowerCase()}" cleanly.`;
 
       const firstInstIdx = state.sequence.findIndex(i => i.stage === 'Instruction');
       const firstDrillIdx = state.sequence.findIndex(i => i.stage === 'Drill');
@@ -4013,10 +4215,10 @@
       if (state.sequence.length === 0) {
         statusLabel = 'Blank Canvas';
         statusCls = 'bg-slate-100 text-slate-700';
-        summaryText = 'Rate your class in 🧭 Prescribe, load a preset example, or adopt a starter block.';
+        summaryText = 'Open 🧭 Prescribe, load a preset example, or adopt a starter block.';
         chips.push({
           tag: 'Guided · Classroom Need',
-          title: 'Open 3-Level Prescriber Checklist',
+          title: 'Open Recommended Lesson Frame Prescriber',
           btn: '🧭 Open',
           tone: 'teal',
           action: `openPrescriberModal()`
@@ -4053,7 +4255,7 @@
           if (!hasInstruction) {
             statusLabel = 'Missing "I Do"';
             statusCls = 'bg-amber-100 text-amber-900';
-            summaryText = 'PPP pathway expects Presentation (I Do) before We Do / You Do.';
+            summaryText = 'PPP frame expects Presentation (I Do) before We Do / You Do.';
             chips.push({
               tag: 'PPP · I Do',
               title: 'Explicit Form & Meaning ("I Do")',
@@ -4157,7 +4359,7 @@
         if (totalMins > state.duration + 3 && chips.length < 2) {
           statusLabel = `+${totalMins - state.duration}m Over Bell`;
           statusCls = 'bg-amber-100 text-amber-900';
-          summaryText = `Sequence runs ${totalMins - state.duration}m past your ${state.duration}m period.`;
+          summaryText = `Sequence runs ${totalMins - state.duration}m past your ${state.duration}m total.`;
           chips.push({
             tag: 'Fix · Pacing',
             title: `Auto-Trim Blocks to ${state.duration}m`,
@@ -4623,9 +4825,7 @@
       if (stepCountEl) stepCountEl.textContent = `(${state.sequence.length} block${state.sequence.length === 1 ? '' : 's'})`;
 
       const unitBadge = document.getElementById('unit-badge');
-      unitBadge.textContent = state.splitIndex !== null
-        ? `2-Lesson (${targetMins}m · ${fw.short})`
-        : `${targetMins >= 65 ? 'Double' : 'Single'} (${targetMins}m · ${fw.short})`;
+      unitBadge.textContent = `${state.periodCount} Period${state.periodCount > 1 ? 's' : ''} (${targetMins}m · ${fw.short})`;
 
       document.getElementById('pacing-total-text').textContent = `${totalMins} / ${targetMins} mins`;
       const statusPill = document.getElementById('pacing-status-pill');
@@ -4649,7 +4849,7 @@
       }
 
       const splitBtn = document.getElementById('btn-split-lesson');
-      if ((targetMins >= 55 || diff > 3) && state.sequence.length >= 2) {
+      if ((state.periodCount >= 2 || targetMins >= 55 || diff > 3) && state.sequence.length >= 2) {
         splitBtn.classList.remove('hidden');
         splitBtn.textContent = state.splitIndex !== null ? '🔗 Merge Lessons' : '✂️ Split Lesson 1 & 2';
       } else {
@@ -4695,12 +4895,12 @@
             <div>
               <h3 class="text-sm font-bold text-slate-800">Blank Lesson Canvas</h3>
               <p class="text-xs text-slate-500 max-w-md mt-1 leading-relaxed">
-                Add blocks from the left library, pick an example preset in the top bar, or rate your classroom needs to get a tailored pathway.
+                Add blocks from the left library, pick an example preset in the top bar, or configure your Class Context & Diagnostic Survey to get a Recommended Lesson Frame.
               </p>
             </div>
             <button type="button" onclick="openPrescriberModal()"
                     class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-2xs transition">
-              🧭 Open Classroom Need Prescriber
+              🧭 Open Recommended Lesson Frame Prescriber
             </button>
           </div>
         `;
@@ -5123,7 +5323,7 @@
       const resolvedSub = getResolvedSubskill();
 
       document.getElementById('board-context-title').textContent =
-        `HK ${state.band} · ${state.topic || 'English Lesson'} (${state.duration} mins)`;
+        `HK ${state.band} · ${state.topic || 'English Lesson'} (${state.periodCount}×${state.minsPerPeriod}m = ${state.duration} mins)`;
 
       document.getElementById('board-goal-text').textContent =
         `We are learning to ${vObj.word.toLowerCase()} ${state.target || interpolateText('{focus}')}.`;
@@ -5131,13 +5331,13 @@
       const criteriaList = [
         state.knowledgeObj
           ? `[K] ${state.knowledgeObj}`
-          : `[K] I can understand and use ${state.lang || 'today’s target language'}.`,
+          : `[K] understand and use ${state.lang || 'today’s target language'}`,
         state.criterion
-          ? `[S] I can ${vObj.word.toLowerCase()} ${state.target || ''} ${state.criterion}.`
-          : `[S] I can participate actively in English with my partner.`,
+          ? `[S] ${vObj.word.toLowerCase()} ${state.target || ''} ${state.criterion}`
+          : `[S] participate actively in English with a partner`,
         resolvedEdb
-          ? `[A · ${resolvedEdb}] ${state.attitudeDesc || 'I can show respect and teamwork in class.'}`
-          : `[A] I can check my own accuracy and support my partner.`
+          ? `[A · ${resolvedEdb}] ${state.attitudeDesc || 'show respect and teamwork in class'}`
+          : `[A] check accuracy and support a partner`
       ];
       document.getElementById('board-ican-list').innerHTML = criteriaList
         .map(c => `<li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">✓</span><span>${escapeHtml(c)}</span></li>`)
@@ -5240,7 +5440,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // 19. CUSTOM MODAL, STRUCTURED RATIONALE EXPORT, WORD .DOC & AI SKILL COPY
+    // 19. CUSTOM MODAL, COMPLETE CLASS CONTEXT EXPORT, WORD .DOC & AI SKILL COPY
     // -------------------------------------------------------------------------
     function openCustomModal() {
       document.getElementById('custom-modal').classList.remove('hidden');
@@ -5304,6 +5504,21 @@
       closeCustomModal();
     }
 
+    function getClassContextExportList() {
+      return [
+        `Grade Band: HK ${state.band}`,
+        `Period Structure: ${state.periodCount} period${state.periodCount > 1 ? 's' : ''} × ${state.minsPerPeriod} mins (Total: ${state.duration} mins)`,
+        `Seating & Physical Layout: ${state.constraints.fixedRows ? 'Fixed Seating Rows' : 'Flexible / Movable Seating'}`,
+        `Technology / Device Policy: ${state.constraints.noDevices ? 'No Student iPads/Devices (Offline / Paper-Based)' : 'BYOD / Student Devices Allowed'}`,
+        `Language & Learner Profile: ${[
+          state.constraints.l1Buffer ? 'Cantonese L1 Buffer Permitted' : 'English-Only Target Environment',
+          state.constraints.senSupport ? 'SEN / Mixed-Ability Tiered Support Needed' : null,
+          state.constraints.kinestheticNeed ? 'High-Energy / Kinesthetic / ADHD Active Needs' : null
+        ].filter(Boolean).join('; ')}`,
+        state.classRules ? `Custom Class Rules / Context Notes: ${state.classRules}` : null
+      ].filter(Boolean);
+    }
+
     function buildFormattedLessonText() {
       const vObj = getResolvedVerb();
       const resolvedSub = getResolvedSubskill();
@@ -5311,30 +5526,26 @@
       const totalMins = state.sequence.reduce((s, i) => s + i.mins, 0);
       const mats = getAggregatedMaterials();
       const fw = THEORY_FRAMEWORKS[state.theoryFramework] || THEORY_FRAMEWORKS.pwp;
-
-      const activeReality = [
-        state.constraints.fixedRows ? 'Fixed Seating Rows' : null,
-        state.constraints.noDevices ? 'No Student iPads/Devices' : null,
-        state.constraints.l1Buffer ? 'Cantonese L1 Buffer Allowed' : null,
-        state.constraints.senSupport ? 'SEN / Tiered Support Needed' : null,
-        state.constraints.kinestheticNeed ? 'Kinesthetic / Active Needs' : null
-      ].filter(Boolean);
+      const contextList = getClassContextExportList();
 
       const ratedNotes = PRESCRIBER_ITEMS
         .filter(item => state.prescriberRatings[item.id] === 1 || state.prescriberRatings[item.id] === 2)
         .map(item => `${item.label} (${state.prescriberRatings[item.id] === 2 ? 'Strongly' : 'Somewhat'})`);
 
       const lines = [
-        `ELT LESSON PLAN (HK ${state.band} · ${totalMins}/${state.duration} mins)`,
-        `Instructional Pathway: ${fw.name} — ${fw.plainSubtitle}`,
-        `Classroom Context: ${activeReality.length ? activeReality.join(', ') : 'Standard HK Classroom'}`,
+        `ELT LESSON PLAN (HK ${state.band} · Scheduled: ${totalMins}/${state.duration} mins)`,
+        `Recommended / Selected Lesson Frame: ${fw.name} — ${fw.plainSubtitle}`,
         `Theme / Topic: ${state.topic || 'N/A'}`,
-        `Key Language Focus: ${state.langStrand} → ${resolvedSub} | Items: ${state.lang || 'N/A'}`,
+        `Key Language Focus: ${state.langStrand} → ${resolvedSub} | Target Items: ${state.lang || 'N/A'}`,
+        `============================================================`,
+        `CLASS CONTEXT & CLASSROOM PARAMETERS:`,
+        ...contextList.map(c => `• ${c}`),
         `------------------------------------------------------------`,
-        `KSA LEARNING OBJECTIVES:`,
-        `• [K] Knowledge: ${state.knowledgeObj || 'Understand form and meaning of ' + (state.lang || 'target language')}`,
-        `• [S] Skills: By the end of the lesson, students will be able to ${vObj.word.toLowerCase()} ${state.target || '[target focus]'} ${state.criterion || ''}.`,
-        `• [A] Attitude / EDB Value: ${resolvedEdb ? resolvedEdb + (state.attitudeDesc ? ' — ' + state.attitudeDesc : '') : 'N/A'}`,
+        `LEARNING OBJECTIVES (KSA):`,
+        `By the end of the lesson, students will be able to:`,
+        `• [K] Knowledge: ${state.knowledgeObj || 'understand the form, meaning, and usage of ' + (state.lang || 'the target language')}`,
+        `• [S] Skills: ${vObj.word.toLowerCase()} ${state.target || '[target focus]'} ${state.criterion || ''}`,
+        `• [A] Attitude / EDB Priority Value: ${resolvedEdb ? '[' + resolvedEdb + '] ' + (state.attitudeDesc || 'demonstrate positive classroom attitudes') : 'N/A'}`,
         `Prep & Materials Needed: ${mats.length > 0 ? mats.join(', ') : 'Standard board & textbook'}`,
         `============================================================`,
         `1. SEQUENCED LESSON PROCEDURE:`
@@ -5380,12 +5591,9 @@
 
       lines.push(`\n============================================================`);
       lines.push(`4. PEDAGOGICAL & THEORETICAL RATIONALE:`);
-      lines.push(`   • Pathway Rationale (${fw.short}): ${fw.desc}`);
+      lines.push(`   • Lesson Frame (${fw.short}): ${fw.desc}`);
       if (ratedNotes.length > 0) {
-        lines.push(`   • Classroom Need Ratings: ${ratedNotes.join(', ')}.`);
-      }
-      if (activeReality.length > 0) {
-        lines.push(`   • Classroom Constraints Accounted For: ${activeReality.join(', ')}.`);
+        lines.push(`   • Diagnostic Survey Ratings: ${ratedNotes.join(', ')}.`);
       }
       state.sequence.forEach((item, idx) => {
         lines.push(`   • Stage ${idx + 1} (${item.theory}): ${item.theoryNote}`);
@@ -5407,7 +5615,7 @@
     }
 
     function copyAuditPromptSilently() {
-      const prompt = `Please audit this Hong Kong ELT lesson plan against my KSA objectives (Knowledge, Skills, Attitude / EDB Priority Value) and Key Language Focus:\n\n${buildFormattedLessonText()}`;
+      const prompt = `Please audit this Hong Kong ELT lesson plan against my Class Context, KSA objectives (Knowledge, Skills, Attitude / EDB Priority Value), and Key Language Focus:\n\n${buildFormattedLessonText()}`;
       copyTextToClipboard(prompt, 'Copied KSA plan! Paste it into the AI Auditor tab.');
     }
 
@@ -5422,6 +5630,7 @@
       const totalMins = state.sequence.reduce((s, i) => s + i.mins, 0);
       const mats = getAggregatedMaterials();
       const fw = THEORY_FRAMEWORKS[state.theoryFramework] || THEORY_FRAMEWORKS.pwp;
+      const contextList = getClassContextExportList();
 
       let running = 0;
       const rowsHtml = state.sequence.map((item, idx) => {
@@ -5458,13 +5667,19 @@
         <head><meta charset="utf-8"><title>ELT Lesson Plan</title></head>
         <body style="font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#0f172a;line-height:1.45;">
           <h2 style="color:#0f766e;margin-bottom:4px;">ELT Lesson Plan · HK ${escapeHtml(state.band)} (${totalMins}/${state.duration} mins)</h2>
-          <p style="margin-top:0;color:#475569;"><strong>Instructional Pathway:</strong> ${escapeHtml(fw.name)} — ${escapeHtml(fw.plainSubtitle)}</p>
+          <p style="margin-top:0;color:#475569;"><strong>Lesson Frame:</strong> ${escapeHtml(fw.name)} — ${escapeHtml(fw.plainSubtitle)}</p>
           <table style="width:100%;border-collapse:collapse;margin-bottom:14px;">
-            <tr><td style="padding:6px;border:1px solid #cbd5e1;background:#f8fafc;width:25%;"><strong>Theme / Context</strong></td><td style="padding:6px;border:1px solid #cbd5e1;">${escapeHtml(state.topic || 'N/A')}</td></tr>
+            <tr><td style="padding:6px;border:1px solid #cbd5e1;background:#f8fafc;width:26%;"><strong>Class Context & Rules</strong></td><td style="padding:6px;border:1px solid #cbd5e1;">${contextList.map(c => escapeHtml(c)).join('<br/>')}</td></tr>
+            <tr><td style="padding:6px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>Theme / Context</strong></td><td style="padding:6px;border:1px solid #cbd5e1;">${escapeHtml(state.topic || 'N/A')}</td></tr>
             <tr><td style="padding:6px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>Language Focus</strong></td><td style="padding:6px;border:1px solid #cbd5e1;"><strong>${escapeHtml(state.langStrand)} → ${escapeHtml(resolvedSub)}:</strong> ${escapeHtml(state.lang || 'N/A')}</td></tr>
-            <tr><td style="padding:6px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>[K] Knowledge Objective</strong></td><td style="padding:6px;border:1px solid #cbd5e1;">${escapeHtml(state.knowledgeObj || 'N/A')}</td></tr>
-            <tr><td style="padding:6px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>[S] Skills Objective</strong></td><td style="padding:6px;border:1px solid #cbd5e1;">Students will be able to ${escapeHtml(vObj.word.toLowerCase())} ${escapeHtml(state.target || '')} ${escapeHtml(state.criterion || '')}.</td></tr>
-            <tr><td style="padding:6px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>[A] Attitude / EDB Value</strong></td><td style="padding:6px;border:1px solid #cbd5e1;">${escapeHtml(resolvedEdb ? resolvedEdb + (state.attitudeDesc ? ' — ' + state.attitudeDesc : '') : 'N/A')}</td></tr>
+            <tr>
+              <td style="padding:6px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>Learning Objectives (KSA)</strong><br/><span style="font-size:10pt;color:#475569;">By the end of the lesson, students will be able to:</span></td>
+              <td style="padding:6px;border:1px solid #cbd5e1;">
+                <strong>[K] Knowledge:</strong> ${escapeHtml(state.knowledgeObj || 'N/A')}<br/>
+                <strong>[S] Skills:</strong> ${escapeHtml(vObj.word.toLowerCase())} ${escapeHtml(state.target || '')} ${escapeHtml(state.criterion || '')}<br/>
+                <strong>[A] Attitude / EDB Value:</strong> ${escapeHtml(resolvedEdb ? '[' + resolvedEdb + '] ' + (state.attitudeDesc || '') : 'N/A')}
+              </td>
+            </tr>
             <tr><td style="padding:6px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>Materials & Prep</strong></td><td style="padding:6px;border:1px solid #cbd5e1;">${escapeHtml(mats.length ? mats.join(', ') : 'Standard board & textbook')}</td></tr>
           </table>
           <h3 style="color:#0f172a;margin-bottom:6px;">1. Sequenced Lesson Procedure & Rationale</h3>
@@ -5484,7 +5699,7 @@
           <h3 style="color:#0f172a;margin-bottom:4px;">3. Homework & Extension (${escapeHtml(state.homework.due)})</h3>
           <p><strong>Task:</strong> ${escapeHtml(state.homework.task || 'None assigned')}<br/>
           <strong>Home Scaffold / Tiered Option:</strong> ${escapeHtml(state.homework.support || 'N/A')}</p>
-          <h3 style="color:#0f172a;margin-bottom:4px;">4. Pathway Rationale</h3>
+          <h3 style="color:#0f172a;margin-bottom:4px;">4. Lesson Frame Rationale</h3>
           <p><strong>${escapeHtml(fw.short)} (${escapeHtml(fw.plainSubtitle)}):</strong> ${escapeHtml(fw.desc)}</p>
         </body></html>
       `;
