@@ -45,26 +45,29 @@
       background: #64748b;
     }
 
+    /* Natural page scrolling on all screen sizes so laptop users can always reach bottom drawers */
+    .workspace-shell {
+      display: flex;
+      flex-direction: column;
+    }
+
     @media (min-width: 1024px) {
-      .workspace-shell {
-        height: calc(100vh - 60px);
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-      }
       .workspace-grid-pedagogy {
         display: grid;
-        grid-template-columns: minmax(320px, 355px) minmax(0, 1fr) minmax(320px, 365px);
+        grid-template-columns: minmax(315px, 350px) minmax(0, 1fr) minmax(315px, 355px);
         gap: 1rem;
-        flex: 1 1 0%;
-        min-height: 0;
+        align-items: start;
       }
       .workspace-grid-free {
         display: grid;
         grid-template-columns: minmax(320px, 360px) minmax(0, 1fr);
         gap: 1.25rem;
-        flex: 1 1 0%;
-        min-height: 0;
+        align-items: start;
+      }
+      .sticky-side-dock {
+        position: sticky;
+        top: 72px;
+        max-height: calc(100vh - 88px);
       }
     }
 
@@ -77,11 +80,13 @@
       transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
     }
 
+    /* Sharp tour spotlight without blurring target contents */
     .tour-highlight {
       position: relative;
       z-index: 45 !important;
-      box-shadow: 0 0 0 4px #14b8a6, 0 12px 30px -5px rgba(15, 23, 42, 0.35) !important;
+      box-shadow: 0 0 0 4px #14b8a6, 0 12px 30px -5px rgba(15, 23, 42, 0.4) !important;
       border-radius: 0.75rem;
+      background-color: #ffffff;
     }
 
     @media print {
@@ -93,7 +98,8 @@
         overflow: visible !important;
         background: #ffffff !important;
       }
-      .pane-scroll, #timeline-dropzone {
+      .pane-scroll, #timeline-dropzone, .sticky-side-dock {
+        position: static !important;
         overflow: visible !important;
         max-height: none !important;
         height: auto !important;
@@ -110,13 +116,13 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- INTERACTIVE WALKTHROUGH TOUR OVERLAY (WITH SKIP BUTTON)                 -->
+  <!-- INTERACTIVE 7-STEP WALKTHROUGH TOUR OVERLAY (WITH SKIP BUTTON)          -->
   <!-- ======================================================================= -->
-  <div id="tour-backdrop" class="fixed inset-0 z-40 hidden bg-slate-950/50 backdrop-blur-[1px] no-print"></div>
+  <div id="tour-backdrop" class="fixed inset-0 z-40 hidden bg-slate-950/55 no-print"></div>
   <div id="tour-card" class="fixed z-50 hidden bottom-6 left-1/2 -translate-x-1/2 w-[92%] max-w-lg bg-white rounded-2xl shadow-2xl border-2 border-teal-500 p-5 space-y-3 no-print">
     <div class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <span id="tour-step-badge" class="px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-900 text-[11px] font-extrabold">Step 1 of 6</span>
+        <span id="tour-step-badge" class="px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-900 text-[11px] font-extrabold">Step 1 of 7</span>
         <span id="tour-step-tag" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Quick Start</span>
       </div>
       <button onclick="endTour(true)" class="text-xs font-semibold text-slate-400 hover:text-slate-700 px-2 py-0.5 rounded hover:bg-slate-100">
@@ -178,9 +184,9 @@
         <div id="tour-target-pathway" class="flex items-center gap-1.5 bg-indigo-50/70 border border-indigo-200 px-2 py-1 rounded-xl">
           <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-900 hidden xl:inline">Pathway:</span>
           <select id="theory-framework-select" onchange="setTheoryFramework(this.value)" aria-label="Lesson Design Pathway"
-                  class="bg-transparent text-xs font-bold text-indigo-950 focus:outline-none cursor-pointer max-w-[195px]">
+                  class="bg-transparent text-xs font-bold text-indigo-950 focus:outline-none cursor-pointer max-w-[205px]">
             <option value="pwp">Pre–While–Post (TBLT)</option>
-            <option value="ppp">PPP (Input → Drill → Task)</option>
+            <option value="ppp">PPP (I Do → We Do → You Do)</option>
             <option value="esa">ESA (Engage–Study–Activate)</option>
             <option value="genre">Genre Cycle (Deconstruct → Joint)</option>
             <option value="fiveE">5E Inquiry (Inductive Discovery)</option>
@@ -193,7 +199,7 @@
         </span>
       </div>
 
-      <!-- Right: Tour, Presets, Prep, AI Links (New Tab), Board, Export -->
+      <!-- Right: Tour, Presets, Prep, AI Links (New Tab), Board/Demo, Export -->
       <div class="flex flex-wrap items-center gap-1.5">
         <button type="button" onclick="startTour()"
                 class="h-8 px-2 rounded-lg text-xs font-bold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 inline-flex items-center gap-1 transition"
@@ -231,7 +237,7 @@
         </div>
 
         <!-- Subtle AI Skill Links (Always Open in New Tab) -->
-        <div id="tour-target-ai" class="inline-flex items-center gap-1">
+        <div id="tour-target-ai" class="inline-flex items-center gap-1 bg-white rounded-lg">
           <a href="https://gemini.google.com/customize/skills/d/1aMGmFurCFFeQQ0SWG6utkos_y1WdHiM1?usp=sharing"
              target="_blank"
              rel="noopener noreferrer"
@@ -254,8 +260,9 @@
         </div>
 
         <button onclick="openBoardModal()"
-                class="h-8 px-2.5 rounded-lg text-xs font-bold bg-teal-700 hover:bg-teal-800 text-white shadow-2xs inline-flex items-center gap-1 transition">
-          <span>📺 Board</span>
+                class="h-8 px-2.5 rounded-lg text-xs font-bold bg-teal-700 hover:bg-teal-800 text-white shadow-2xs inline-flex items-center gap-1 transition"
+                title="Open Classroom Projector Board & Live Rehearsal Timer">
+          <span>📺 Board / Demo</span>
         </button>
 
         <button onclick="openExportModal()"
@@ -269,7 +276,7 @@
   <!-- ======================================================================= -->
   <!-- MAIN WORKSPACE SHELL                                                    -->
   <!-- ======================================================================= -->
-  <div class="workspace-shell w-full max-w-[1860px] mx-auto px-4 lg:px-5 pt-2.5 pb-3.5 gap-2.5">
+  <div class="workspace-shell w-full max-w-[1860px] mx-auto px-4 lg:px-5 pt-3 pb-10 gap-3">
 
     <!-- COMPACT COLLAPSIBLE CONTEXT, 2-TIER LANGUAGE FOCUS & KSA OBJECTIVE BUILDER -->
     <section id="tour-target-context" class="bg-white rounded-2xl border border-slate-200 shadow-2xs shrink-0 overflow-hidden">
@@ -302,7 +309,7 @@
       </div>
 
       <div id="context-body" class="p-3 space-y-2">
-        <!-- Row 1: Grade, Duration, Theme {topic}, 2-Tier Language Focus (Strand -> Sub-Skill + {focus}) -->
+        <!-- Row 1: Grade, Duration, Theme {topic}, 2-Tier Language Focus (Strand -> Sub-Skill + Other + {focus}) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2 items-end">
           <div class="lg:col-span-2">
             <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-0.5">Grade Band</label>
@@ -340,7 +347,7 @@
                    class="w-full h-8 px-2.5 text-xs font-medium bg-white border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600" />
           </div>
 
-          <!-- 2-Tier Cascading Language Focus Selector + Target Exponents {focus} -->
+          <!-- 2-Tier Cascading Language Focus Selector + Custom "Other" + Target Exponents {focus} -->
           <div class="lg:col-span-6">
             <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-0.5">Key Language Focus: Strand → Sub-Skill & Target Items <code>{focus}</code></label>
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-1.5">
@@ -353,10 +360,14 @@
                 <option value="Grammar & Vocab">📐 Gram. & Vocab</option>
               </select>
 
-              <select id="ctx-lang-subskill" onchange="updateStateFromInputs()" aria-label="Sub-Skill Focus"
-                      class="sm:col-span-4 h-8 px-2 text-xs font-semibold bg-amber-50/50 border border-amber-200 rounded-xl text-slate-800 focus:outline-none truncate">
-                <!-- Populated dynamically from SUBSKILL_TAXONOMY -->
-              </select>
+              <div class="sm:col-span-4 flex flex-col gap-1">
+                <select id="ctx-lang-subskill" onchange="updateStateFromInputs()" aria-label="Sub-Skill Focus"
+                        class="w-full h-8 px-2 text-xs font-semibold bg-amber-50/50 border border-amber-200 rounded-xl text-slate-800 focus:outline-none truncate">
+                </select>
+                <input id="ctx-lang-subskill-custom" type="text" oninput="updateStateFromInputs()"
+                       placeholder="Type custom sub-skill..."
+                       class="hidden w-full h-7 px-2 text-xs font-medium bg-white border border-amber-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
 
               <input id="ctx-lang" type="text" oninput="updateStateFromInputs()"
                      placeholder="e.g., 'Could I have...?' & quantifiers"
@@ -365,7 +376,7 @@
           </div>
         </div>
 
-        <!-- Row 2: KSA Objective Matrix (Knowledge · Skills · Attitude / EDB Priority Values) -->
+        <!-- Row 2: KSA Objective Matrix (Knowledge · Skills · Attitude / EDB Priority Values + "Other" Inputs) -->
         <div class="pt-1.5 border-t border-slate-100 space-y-1.5">
           <!-- K: Knowledge Objective -->
           <div id="ksa-row-knowledge" class="grid grid-cols-1 lg:grid-cols-12 gap-2 items-center">
@@ -380,14 +391,14 @@
             </div>
           </div>
 
-          <!-- S: Skills Objective (Always Visible) -->
+          <!-- S: Skills Objective (With Custom "Other" Action Verb Input) -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-2 items-center">
             <div class="lg:col-span-2 flex items-center gap-1.5">
               <span class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-900 text-[10px] font-extrabold">S</span>
               <span class="text-[11px] font-bold text-slate-700">Skills (SWBAT):</span>
             </div>
 
-            <div class="lg:col-span-3">
+            <div class="lg:col-span-3 flex items-center gap-1">
               <select id="obj-verb" onchange="updateStateFromInputs()"
                       class="w-full h-7 px-2 text-xs font-bold bg-teal-50/70 border border-teal-300 rounded-lg text-teal-950 focus:outline-none focus:ring-2 focus:ring-teal-600">
                 <optgroup label="Tier 1 · Recognition & Recall">
@@ -404,7 +415,13 @@
                   <option value="Justify|3">Evaluate / Justify</option>
                   <option value="Compose|3">Compose / Draft</option>
                 </optgroup>
+                <optgroup label="Custom">
+                  <option value="OTHER|2">Other (Type verb...)</option>
+                </optgroup>
               </select>
+              <input id="obj-verb-custom" type="text" oninput="updateStateFromInputs()"
+                     placeholder="Verb..."
+                     class="hidden w-24 h-7 px-2 text-xs font-bold bg-white border border-teal-400 rounded-lg text-teal-950 focus:outline-none" />
             </div>
 
             <div class="lg:col-span-3">
@@ -420,14 +437,14 @@
             </div>
           </div>
 
-          <!-- A: Attitude & HK EDB Priority Values -->
+          <!-- A: Attitude & HK EDB Priority Values (With Custom "Other" Value Input) -->
           <div id="ksa-row-attitude" class="grid grid-cols-1 lg:grid-cols-12 gap-2 items-center">
             <div class="lg:col-span-2 flex items-center gap-1.5">
               <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-900 text-[10px] font-extrabold">A</span>
               <span class="text-[11px] font-bold text-slate-700">EDB Value / Att.:</span>
             </div>
 
-            <div class="lg:col-span-3">
+            <div class="lg:col-span-3 flex items-center gap-1">
               <select id="obj-edb-value" onchange="updateStateFromInputs()"
                       class="w-full h-7 px-2 text-xs font-bold bg-rose-50/70 border border-rose-200 rounded-lg text-rose-950 focus:outline-none focus:ring-2 focus:ring-rose-500">
                 <option value="">-- Select EDB Priority Value --</option>
@@ -443,8 +460,11 @@
                 <option value="Law-abidingness">Law-abidingness</option>
                 <option value="National Identity">National Identity</option>
                 <option value="Filial Piety">Filial Piety</option>
-                <option value="Other / Custom">Other Value / Attitude</option>
+                <option value="OTHER">Other (Type value...)</option>
               </select>
+              <input id="obj-edb-value-custom" type="text" oninput="updateStateFromInputs()"
+                     placeholder="Value..."
+                     class="hidden w-28 h-7 px-2 text-xs font-bold bg-white border border-rose-300 rounded-lg text-rose-950 focus:outline-none" />
             </div>
 
             <div class="lg:col-span-7">
@@ -465,7 +485,7 @@
       <!-- =================================================================== -->
       <!-- LEFT DOCK: Compact Multi-Filter Activity Bank (48) + 6 Pathways     -->
       <!-- =================================================================== -->
-      <aside id="tour-target-library" class="bg-white rounded-2xl border border-slate-200 shadow-2xs flex flex-col min-h-[480px] lg:min-h-0 overflow-hidden no-print">
+      <aside id="tour-target-library" class="sticky-side-dock bg-white rounded-2xl border border-slate-200 shadow-2xs flex flex-col min-h-[460px] overflow-hidden no-print">
         <div class="p-2.5 border-b border-slate-200 bg-slate-50/90 shrink-0 space-y-2">
           <div class="grid grid-cols-2 gap-1 bg-slate-200/70 p-1 rounded-xl">
             <button id="tab-lib-matrix" onclick="setLeftTab('matrix')"
@@ -552,12 +572,12 @@
       </aside>
 
       <!-- =================================================================== -->
-      <!-- CENTER CANVAS: Independent Timeline Viewport + Bottom Drawers       -->
+      <!-- CENTER CANVAS: Pacing, Co-Pilot, Scrollable Timeline & Bottom Boxes -->
       <!-- =================================================================== -->
-      <section class="flex flex-col min-h-[540px] lg:min-h-0 overflow-hidden gap-2.5">
+      <section class="flex flex-col gap-3 min-w-0">
 
         <!-- Pacing, Stage Balance & Language Focus Coverage Card -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-2xs space-y-2 shrink-0">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-2xs space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2.5">
               <span id="pacing-total-text" class="text-base font-extrabold tracking-tight text-slate-900">0 / 40 mins</span>
@@ -600,7 +620,7 @@
         </div>
 
         <!-- Unified Compact Co-Pilot & Goal Achievement Audit Strip -->
-        <div id="unified-copilot-strip" class="bg-white rounded-2xl border border-teal-200 p-3 shadow-2xs space-y-2 shrink-0 no-print">
+        <div id="unified-copilot-strip" class="bg-white rounded-2xl border border-teal-200 p-3 shadow-2xs space-y-2 no-print">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
               <span id="copilot-heading" class="text-xs font-extrabold text-teal-900">🎓 KSA & Pathway Alignment Co-Pilot</span>
@@ -611,40 +631,40 @@
           <div id="copilot-chips-row" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
         </div>
 
-        <!-- DEDICATED INDEPENDENTLY SCROLLABLE LESSON TIMELINE CONTAINER -->
-        <div class="flex-1 min-h-[230px] flex flex-col bg-slate-100/70 rounded-2xl border-2 border-dashed border-slate-300/90 overflow-hidden"
+        <!-- DEDICATED SCROLLABLE LESSON TIMELINE CONTAINER -->
+        <div class="flex flex-col bg-slate-100/70 rounded-2xl border-2 border-dashed border-slate-300/90 overflow-hidden"
              id="timeline-wrapper"
              ondragover="handleDragOver(event)"
              ondragleave="handleDragLeave(event)"
              ondrop="handleDropOnTimeline(event)">
           <div class="px-3.5 py-1.5 bg-slate-200/60 border-b border-slate-300/70 flex items-center justify-between text-[11px] shrink-0 no-print">
             <span class="font-bold text-slate-700">🗓️ Sequenced Lesson Timeline <span id="timeline-step-count" class="font-normal text-slate-500">(0 blocks)</span></span>
-            <span class="text-slate-500">Scroll inside timeline · Drag or ↑↓ to reorder</span>
+            <span class="text-slate-500">Click text boxes inside cards to edit · Drag or ↑↓ to reorder</span>
           </div>
-          <div id="timeline-dropzone" class="flex-1 overflow-y-auto pane-scroll p-3 space-y-3"></div>
+          <div id="timeline-dropzone" class="max-h-[540px] overflow-y-auto pane-scroll p-3 space-y-3"></div>
         </div>
 
         <!-- COLLAPSIBLE BOTTOM DRAWER TABS: CHECKPOINTS & HOMEWORK -->
-        <div id="tour-target-bottom" class="bg-white rounded-2xl border border-slate-200 shadow-2xs shrink-0 overflow-hidden">
-          <div class="px-3.5 py-2 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5">
+        <div id="tour-target-bottom" class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
               <button type="button" onclick="toggleBottomDrawer('checkpoints')" id="btn-drawer-checkpoints"
-                      class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 transition inline-flex items-center gap-1.5">
+                      class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 transition inline-flex items-center gap-1.5">
                 <span>🚩 Checkpoints & Goal Checks</span>
                 <span id="chk-badge-count" class="px-1.5 py-0.2 rounded-full bg-amber-200 text-amber-950 text-[10px]">0</span>
               </button>
               <button type="button" onclick="toggleBottomDrawer('homework')" id="btn-drawer-homework"
-                      class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition inline-flex items-center gap-1.5">
+                      class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition inline-flex items-center gap-1.5">
                 <span>🏠 Homework & Extension</span>
               </button>
             </div>
             <button type="button" onclick="closeBottomDrawer()" id="btn-close-bottom-drawer"
                     class="hidden text-[11px] font-semibold text-slate-500 hover:text-slate-800 px-2 py-0.5 rounded hover:bg-slate-200/60 no-print">
-              Collapse ▼
+              Collapse ▲
             </button>
           </div>
 
-          <div id="checkpoints-module" class="hidden p-3.5 max-h-56 overflow-y-auto pane-scroll space-y-2.5 bg-amber-50/20">
+          <div id="checkpoints-module" class="hidden p-4 space-y-2.5 bg-amber-50/20">
             <div class="flex flex-wrap items-center justify-between gap-2 no-print">
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Quick Add:</span>
@@ -660,7 +680,7 @@
             <div id="checkpoint-list-editor" class="space-y-2"></div>
           </div>
 
-          <div id="homework-module" class="hidden p-3.5 max-h-56 overflow-y-auto pane-scroll space-y-2.5">
+          <div id="homework-module" class="hidden p-4 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2 no-print">
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Templates:</span>
@@ -680,11 +700,13 @@
 
             <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
               <div class="md:col-span-8">
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Homework Task & Instructions</label>
                 <textarea id="hw-task" rows="2" oninput="state.homework.task = this.value; persistState();"
                           placeholder="Homework task & instructions..."
                           class="w-full p-2 text-xs text-slate-800 bg-slate-50 focus:bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600 leading-relaxed"></textarea>
               </div>
               <div class="md:col-span-4">
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Home Scaffold / Tiered Option</label>
                 <textarea id="hw-support" rows="2" oninput="state.homework.support = this.value; persistState();"
                           placeholder="Home scaffold / tiered option..."
                           class="w-full p-2 text-xs text-slate-800 bg-slate-50 focus:bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600 leading-relaxed"></textarea>
@@ -698,7 +720,7 @@
       <!-- =================================================================== -->
       <!-- RIGHT DOCK: Scaffolding, Readiness Tiers & Modality Diversity Hub   -->
       <!-- =================================================================== -->
-      <aside id="right-pane" class="bg-white rounded-2xl border border-slate-200 shadow-2xs flex flex-col min-h-[480px] lg:min-h-0 overflow-hidden">
+      <aside id="right-pane" class="sticky-side-dock bg-white rounded-2xl border border-slate-200 shadow-2xs flex flex-col min-h-[460px] overflow-hidden">
         <div class="px-3.5 py-2.5 border-b border-slate-200 bg-slate-50/90 shrink-0 space-y-2">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-extrabold uppercase tracking-wider text-rose-800">🌈 Diversity & Scaffolding</span>
@@ -723,12 +745,12 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODAL 1: 3-ZONE CLASSROOM BOARD / PROJECTOR VIEW                        -->
+  <!-- MODAL 1: 3-ZONE CLASSROOM BOARD & LIVE REHEARSAL DEMO VIEW              -->
   <!-- ======================================================================= -->
   <div id="board-modal" class="fixed inset-0 z-50 hidden bg-slate-950 text-white flex flex-col no-print">
     <div class="px-5 py-3 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 shrink-0">
       <div class="flex items-center gap-3 min-w-0">
-        <span class="px-2.5 py-1 rounded-lg bg-teal-600 text-white text-xs font-bold tracking-wide shrink-0">📺 CLASSROOM BOARD</span>
+        <span class="px-2.5 py-1 rounded-lg bg-teal-600 text-white text-xs font-bold tracking-wide shrink-0">📺 CLASSROOM BOARD & DEMO</span>
         <span id="board-context-title" class="text-sm font-semibold text-slate-300 truncate">HK P4–P6 · English Lesson</span>
       </div>
       <div class="flex items-center gap-2">
@@ -740,6 +762,7 @@
     </div>
 
     <div class="flex-1 overflow-y-auto p-4 lg:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 max-w-[1720px] w-full mx-auto">
+      <!-- Zone 1: Lesson Goal & KSA Criteria -->
       <div class="lg:col-span-3 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-4">
         <div class="space-y-4">
           <div>
@@ -757,6 +780,7 @@
         </div>
       </div>
 
+      <!-- Zone 2: Editable Student-Facing Instructions -->
       <div class="lg:col-span-6 bg-white text-slate-900 rounded-2xl p-6 lg:p-8 shadow-2xl flex flex-col justify-between">
         <div>
           <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200">
@@ -767,45 +791,75 @@
             <span id="board-stage-mins" class="text-sm font-mono font-bold text-slate-500">15 mins</span>
           </div>
 
-          <h2 id="board-stage-title" class="mt-5 text-2xl lg:text-3xl font-extrabold tracking-tight text-slate-900 leading-tight"></h2>
+          <h2 id="board-stage-title" class="mt-4 text-2xl lg:text-3xl font-extrabold tracking-tight text-slate-900 leading-tight"></h2>
 
-          <div class="mt-5 p-5 rounded-2xl bg-slate-50 border border-slate-200">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">📋 Student Instructions:</span>
-            <p id="board-stage-instructions" class="mt-2 text-lg lg:text-xl text-slate-800 leading-relaxed font-medium"></p>
+          <div class="mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-800">📋 Student Instructions (Click to edit live):</span>
+              <span class="text-[11px] text-slate-400">Syncs with card</span>
+            </div>
+            <textarea id="board-stage-instructions"
+                      rows="5"
+                      oninput="updateBoardInstructionLive(this.value)"
+                      class="w-full bg-white border border-slate-200 focus:border-teal-600 rounded-xl p-3.5 text-lg lg:text-xl text-slate-800 leading-relaxed font-medium focus:outline-none"></textarea>
           </div>
         </div>
 
-        <div class="mt-6 pt-4 border-t border-slate-200">
+        <div class="mt-5 pt-4 border-t border-slate-200">
           <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Lesson Roadmap (Click any stage):</span>
           <div id="board-roadmap-pills" class="flex flex-wrap gap-1.5"></div>
         </div>
       </div>
 
+      <!-- Zone 3: Stage Timer + Live TTT / STT Rehearsal Tracker -->
       <div class="lg:col-span-3 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-4">
-        <div class="text-center space-y-3">
+        <div class="text-center space-y-2.5">
           <span class="text-[11px] font-bold uppercase tracking-widest text-sky-400">⏱️ Stage Timer</span>
-          <div id="board-timer-display" class="py-5 px-4 rounded-2xl bg-slate-950 border border-slate-800 font-mono text-5xl font-bold tracking-tight text-white">08:00</div>
+          <div id="board-timer-display" class="py-3.5 px-4 rounded-2xl bg-slate-950 border border-slate-800 font-mono text-4xl font-bold tracking-tight text-white">08:00</div>
           <div class="grid grid-cols-3 gap-2">
-            <button onclick="toggleBoardTimer()" id="board-timer-toggle" class="col-span-2 py-2.5 px-3 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold transition">▶ Start</button>
-            <button onclick="resetBoardTimer()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">↺ Reset</button>
+            <button onclick="toggleBoardTimer()" id="board-timer-toggle" class="col-span-2 py-2 px-3 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold transition">▶ Start</button>
+            <button onclick="resetBoardTimer()" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">↺ Reset</button>
           </div>
           <div class="flex justify-center gap-2">
-            <button onclick="adjustBoardTimer(-60)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-slate-300">-1m</button>
-            <button onclick="adjustBoardTimer(60)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-slate-300">+1m</button>
+            <button onclick="adjustBoardTimer(-60)" class="px-2.5 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-slate-300">-1m</button>
+            <button onclick="adjustBoardTimer(60)" class="px-2.5 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-slate-300">+1m</button>
           </div>
         </div>
 
-        <div class="p-4 rounded-2xl bg-amber-950/50 border border-amber-700/70 space-y-1.5">
+        <!-- Live Teacher Talk (TTT) vs. Student Talk (STT) Rehearsal Tracker -->
+        <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-300">🎙️ Rehearsal Talk Tracker</span>
+            <button onclick="resetTalkTracker()" class="text-[10px] text-slate-400 hover:text-white underline">Reset</button>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="btn-talk-ttt" onclick="setActiveTalkSpeaker('TTT')"
+                    class="py-2 px-2 rounded-xl text-xs font-bold border transition">
+              👩‍🏫 Teacher (<span id="ttt-time-lbl">0:00</span>)
+            </button>
+            <button id="btn-talk-stt" onclick="setActiveTalkSpeaker('STT')"
+                    class="py-2 px-2 rounded-xl text-xs font-bold border transition">
+              🗣️ Students (<span id="stt-time-lbl">0:00</span>)
+            </button>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden flex">
+            <div id="ttt-bar" style="width: 50%" class="bg-indigo-500 transition-all duration-300"></div>
+            <div id="stt-bar" style="width: 50%" class="bg-emerald-500 transition-all duration-300"></div>
+          </div>
+          <p id="talk-ratio-summary" class="text-[11px] text-slate-300 text-center">Tap Teacher or Student while timer runs</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-amber-950/50 border border-amber-700/70 space-y-1">
           <div class="flex items-center justify-between gap-1">
             <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">🚩 Stage Checkpoint</span>
             <span id="board-chk-anchor" class="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-900 text-amber-200">Active</span>
           </div>
-          <p id="board-chk-text" class="text-sm text-amber-100 leading-relaxed"></p>
+          <p id="board-chk-text" class="text-xs text-amber-100 leading-relaxed"></p>
         </div>
 
-        <div class="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700">
+        <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700">
           <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">🏠 Homework Reminder</span>
-          <p id="board-hw-text" class="mt-1 text-xs text-slate-200 leading-relaxed line-clamp-3"></p>
+          <p id="board-hw-text" class="mt-1 text-xs text-slate-200 leading-relaxed line-clamp-2"></p>
         </div>
       </div>
     </div>
@@ -858,7 +912,7 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODAL 3: CREATE CUSTOM BLOCK (WITH SKILLS & MODALITIES)                 -->
+  <!-- MODAL 3: CREATE CUSTOM BLOCK (WITH SKILLS, MODALITIES & BOARD PROMPT)   -->
   <!-- ======================================================================= -->
   <div id="custom-modal" class="fixed inset-0 z-50 hidden bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
@@ -938,8 +992,12 @@
           </div>
         </div>
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Steps & Teacher Notes</label>
-          <textarea id="cust-desc" rows="2" placeholder="Describe teacher & student steps for {topic} using {focus}..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600"></textarea>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Teacher Procedure Notes</label>
+          <textarea id="cust-desc" rows="2" placeholder="Teacher steps & facilitation notes for {topic} using {focus}..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-teal-800 mb-1">📺 Student Board Instructions (Shown on Projector)</label>
+          <textarea id="cust-board" rows="2" placeholder="1. Work with your partner on {topic}. 2. Use {focus} in every turn..." class="w-full px-3 py-2 text-sm border border-teal-300 bg-teal-50/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600"></textarea>
         </div>
         <div class="pt-1 flex items-center justify-end gap-2">
           <button type="button" onclick="closeCustomModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
@@ -953,48 +1011,53 @@
   <!-- JAVASCRIPT ENGINE                                                       -->
   <!-- ======================================================================= -->
   <script>
-    const STORAGE_KEY = 'elt_lesson_studio_v5_state';
-    const TOUR_SEEN_KEY = 'elt_lesson_studio_v5_tour_seen';
+    const STORAGE_KEY = 'elt_lesson_studio_v7_state';
+    const TOUR_SEEN_KEY = 'elt_lesson_studio_v7_tour_seen';
 
     // -------------------------------------------------------------------------
-    // 1. 2-TIER HK EDB LANGUAGE FOCUS TAXONOMY (MAIN STRAND -> SUB-SKILLS)
+    // 1. 2-TIER HK EDB LANGUAGE FOCUS TAXONOMY (WITH "OTHER" OPTION)
     // -------------------------------------------------------------------------
     const SUBSKILL_TAXONOMY = {
       Speaking: [
         'Functional Exchanges (Requests, Advice, Apologies)',
         'Pronunciation, Word Stress & Intonation',
         'Group Interaction & Turn-Taking',
-        'Oral Presentation & Speaking Fluency'
+        'Oral Presentation & Speaking Fluency',
+        'OTHER'
       ],
       Reading: [
         'Skimming & Scanning (Gist & Specific Info)',
         'Inference, Attitude & Tone',
         'Text Structure & Cohesive Devices',
-        'Vocabulary in Context & Pronoun Referencing'
+        'Vocabulary in Context & Pronoun Referencing',
+        'OTHER'
       ],
       Writing: [
         'Sentence Structure & Clause Combining',
         'Paragraph Organization & Cohesion',
         'Genre Conventions & Register (Story, Letter, Notice)',
-        'Descriptive & Persuasive Expression'
+        'Descriptive & Persuasive Expression',
+        'OTHER'
       ],
       Listening: [
         'Listening for Gist & Main Ideas',
         'Listening for Specific Details & Numbers',
         'Speaker Attitude, Tone & Word Stress',
-        'Connected Speech & Sound Discrimination'
+        'Connected Speech & Sound Discrimination',
+        'OTHER'
       ],
       'Grammar & Vocab': [
         'Tenses & Aspect (e.g., Past Simple vs. Continuous)',
         'Modals & Conditionals',
         'Nouns, Quantifiers & Determiners',
         'Connectives & Prepositions',
-        'Topic Vocabulary & Collocations'
+        'Topic Vocabulary & Collocations',
+        'OTHER'
       ]
     };
 
     // -------------------------------------------------------------------------
-    // 2. MULTI-THEORY LESSON PATHWAYS
+    // 2. MULTI-THEORY LESSON PATHWAYS (CLEAR I DO -> WE DO -> YOU DO FOR PPP)
     // -------------------------------------------------------------------------
     const THEORY_FRAMEWORKS = {
       pwp: {
@@ -1015,19 +1078,19 @@
       },
       ppp: {
         id: 'ppp',
-        name: 'PPP (Presentation → Practice → Production)',
-        short: 'PPP Standard',
-        tag: 'Explicit Accuracy',
-        desc: 'Deductive textbook arc: Presentation establishes form & meaning → Practice builds accuracy via controlled drills → Production transfers to open tasks.',
+        name: 'PPP (I Do → We Do → You Do)',
+        short: 'PPP (I→We→You)',
+        tag: 'Gradual Release',
+        desc: 'Explicit gradual release: Lead-In → Presentation (I Do: model form & meaning) → Guided Practice (We Do: structured drills) → Production (You Do: communicative task).',
         stageLabels: {
           Pre: 'Lead-In / Hook',
           Instruction: 'Presentation (I Do)',
-          Drill: 'Practice (Controlled)',
-          While: 'Production (Task)',
+          Drill: 'Guided Practice (We Do)',
+          While: 'Production (You Do)',
           Post: 'Consolidation / Check'
         },
-        legend: { teacher: 'Present', drill: 'Practice', guided: 'Lead/Check', student: 'Produce' },
-        blueprintBlocks: ['inst_explicit_grammar', 'drill_textbook_gapfill', 'while_roleplay_twist', 'post_hinge_quiz']
+        legend: { teacher: 'I Do', drill: 'We Do', guided: 'Lead/Check', student: 'You Do' },
+        blueprintBlocks: ['inst_explicit_grammar', 'drill_substitution', 'while_roleplay_twist', 'post_hinge_quiz']
       },
       esa: {
         id: 'esa',
@@ -1132,7 +1195,7 @@
     };
 
     // -------------------------------------------------------------------------
-    // 3. 48-CARD CURATED LIBRARY
+    // 3. 48-CARD CURATED LIBRARY (WITH DEDICATED STUDENT-FACING boardPrompt)
     // -------------------------------------------------------------------------
     const ACTIVITY_LIBRARY = [
       // INSTRUCTION / INPUT (7)
@@ -1148,6 +1211,7 @@
         pattern: 'T→C',
         materials: ['Projector / Board Slides', 'Color Whiteboard Markers'],
         desc: 'Teacher presents 2 contextualized examples on {topic}, color-codes {focus} on the board, contrasts common HK learner slips, and checks meaning with 2 CCQs.',
+        boardPrompt: '1. Look at the 2 examples on {topic} on the board.\n2. Notice the color-coded pattern for {focus}.\n3. Get ready to answer 2 quick checking questions with your partner!',
         theory: 'Explicit Instruction & Schmidt’s Noticing Hypothesis',
         theoryNote: 'Color-coding form-meaning mappings reduces ambiguity for HK learners preparing for accuracy-focused assessments.',
         scaffold: {
@@ -1173,6 +1237,7 @@
         pattern: 'T→C',
         materials: ['Visualizer / Document Camera', 'Model Sample Sheet'],
         desc: 'Teacher models a reading/writing strategy for {topic} live on the visualizer while verbalizing how to apply {focus} step by step.',
+        boardPrompt: '1. Watch the screen as we build a model example for {topic} together.\n2. When we pause, discuss with your desk partner: Which option for {focus} fits best—A or B?',
         theory: 'Vygotsky’s Cognitive Apprenticeship & Worked-Example Effect',
         theoryNote: 'Making expert thinking visible lowers extraneous cognitive load before students attempt solo or pair work.',
         scaffold: {
@@ -1198,6 +1263,7 @@
         pattern: 'T→C / S↔S',
         materials: ['Short Video Clip (90s)', 'Projector & Speakers', '3-Box Viewing Guide'],
         desc: 'Play a 90-second video clip connected to {topic}. View 1: gist check; View 2: spot 3 instances of {focus} or character reactions.',
+        boardPrompt: '1. Watch the clip on {topic} (Viewing 1): What is the main problem?\n2. Watch again (Viewing 2): Tick 3 examples of {focus} on your viewing guide.',
         theory: 'Mayer’s Multimedia Learning & Dual Coding Theory',
         theoryNote: 'Authentic audiovisual context anchors prosody, facial cues, and register far better than isolated textbook sentences.',
         scaffold: {
@@ -1223,6 +1289,7 @@
         pattern: 'T→C',
         materials: ['High-Res Scene Photo / 3-Panel Picture', 'Projector / Board'],
         desc: 'Project a rich visual scene related to {topic}. Elicit nouns, verbs, and expressions onto a live board word-web to prime {focus}.',
+        boardPrompt: '1. Look closely at the {topic} picture on screen.\n2. Share 2 useful words or actions you see.\n3. With your partner, make 1 full sentence using {focus}.',
         theory: 'Paivio’s Dual Coding & Schema Activation',
         theoryNote: 'Every student can contribute an observation regardless of reading level, building a shared class lexicon on the board.',
         scaffold: {
@@ -1248,6 +1315,7 @@
         pattern: 'T→C',
         materials: ['Pronunciation / Minimal Pair Slide'],
         desc: 'Isolate tricky consonant clusters, word stress, or rising/falling intonation needed for {topic} and {focus} using hand-gestures and minimal pairs.',
+        boardPrompt: '1. Listen carefully to the word stress and ending sounds in {focus}.\n2. Tap the stressed beats on your desk as we repeat together.\n3. Test your desk partner on all 4 phrases!',
         theory: 'Articulatory Phonology & Noticing',
         theoryNote: 'Addresses specific Cantonese-to-English phonological transfer challenges clearly and playfully.',
         scaffold: {
@@ -1273,6 +1341,7 @@
         pattern: 'T→C / S↔S',
         materials: ['2-Column Dialogue Comparison Slide'],
         desc: 'Project two parallel exchanges on {topic}—one overly direct/blunt and one polite using {focus}—and elicit how softening phrases change listener reaction.',
+        boardPrompt: '1. Compare Dialogue A and Dialogue B on {topic}.\n2. Rate each on our 1–5 Friendliness Meter.\n3. Underline the polite words in {focus} that make Dialogue B sound warmer.',
         theory: 'Interlanguage Pragmatics & Sociocultural Competence',
         theoryNote: 'Helps HK learners move beyond grammatically accurate yet abrupt direct translations in spoken requests.',
         scaffold: {
@@ -1298,6 +1367,7 @@
         pattern: 'T→C / S↔S',
         materials: ['4-Quadrant Frayer Slide / Mini-Whiteboards'],
         desc: 'Unpack 2–3 high-leverage target terms for {topic} across 4 quadrants: Definition, Collocations with {focus}, Example, and Non-Example.',
+        boardPrompt: '1. Fill in the 4 boxes on your mini-whiteboard for our key {topic} words:\n   • Meaning   • Word Partners ({focus})   • Example   • Non-Example\n2. Quiz your partner by covering the center word!',
         theory: 'Depth of Vocabulary Processing (Nation’s Word Knowledge)',
         theoryNote: 'Prevents superficial L1 gloss memorization by anchoring collocations and usage boundaries.',
         scaffold: {
@@ -1312,7 +1382,7 @@
         }
       },
 
-      // CONTROLLED DRILLS & EXPLORATION EXERCISES (9)
+      // CONTROLLED DRILLS & GUIDED PRACTICE ("WE DO") (9)
       {
         id: 'drill_textbook_gapfill',
         title: 'Textbook Grammar / Structure Gap-Fill Exercise',
@@ -1325,6 +1395,7 @@
         pattern: 'Ind → S↔S',
         materials: ['Textbook / Grammar Worksheet', 'Answer Key Slide'],
         desc: 'Students complete a structured 8–10 item exercise on {topic} practicing {focus}, followed by a 2-minute partner justification check.',
+        boardPrompt: '1. Circle the clue word in every sentence first.\n2. Complete items 1–8 using {focus} (5 mins solo).\n3. Compare answers with your desk partner and explain WHY each form fits.',
         theory: 'Skill Acquisition Theory (Declarative → Procedural)',
         theoryNote: 'Builds morphological accuracy and exam readiness while the partner check forces learners to articulate grammar rules.',
         scaffold: {
@@ -1350,6 +1421,7 @@
         pattern: 'T→C / S↔S',
         materials: ['Cue-Card / Picture Flash Slides'],
         desc: 'Display a core sentence frame for {focus}; flash new {topic} picture/word cues every 15 seconds so rows or pairs transform the sentence orally.',
+        boardPrompt: '1. Watch the picture/word cue on screen.\n2. Say the full sentence aloud using {focus} when it is your row’s turn!\n3. Final round: Practice all cues smoothly with your desk partner.',
         theory: 'Automatization & Working Memory Chunking',
         theoryNote: 'High-repetition oral manipulation builds syntactic fluency without requiring students to leave their seats.',
         scaffold: {
@@ -1375,6 +1447,7 @@
         pattern: 'S↔S',
         materials: ['Jumbled Word/Clause Strips or Worksheet'],
         desc: 'Pairs physically arrange or reorder 6 jumbled word sets about {topic} into accurate sentences demonstrating {focus} with proper punctuation.',
+        boardPrompt: '1. Work with your partner to put the 6 scrambled sentences on {topic} in the right order.\n2. Check capital letters, commas, and {focus} word order.\n3. Raise your hand when all 6 are ready for a quick check!',
         theory: 'Syntactic Awareness & Focus on Form',
         theoryNote: 'Manipulating physical word/clause chunks sharpens word-order intuition in a low-stakes tactile puzzle format.',
         scaffold: {
@@ -1400,6 +1473,7 @@
         pattern: 'Ind',
         materials: ['Audio Track & Speakers', 'Listening Cloze Sheet'],
         desc: 'Play a short audio passage on {topic} twice while students fill missing phrases targeting {focus} and spell key terms accurately.',
+        boardPrompt: '1. Listen to the {topic} audio twice.\n2. Fill in the missing {focus} phrases on your sheet.\n3. Compare your spelling with your partner before we check the transcript.',
         theory: 'Bottom-Up Auditory Processing & Orthographic Mapping',
         theoryNote: 'Trains ears to catch unstressed function words and grammatical endings in connected speech.',
         scaffold: {
@@ -1425,6 +1499,7 @@
         pattern: 'Ind → S↔S',
         materials: ['Reading Passage Handout', 'Highlighters'],
         desc: 'Students answer 4–5 comprehension questions on a {topic} passage and underline exact line numbers proving each answer and use of {focus}.',
+        boardPrompt: '1. Read the {topic} passage and answer Questions 1–5.\n2. Underline the exact line in the text that proves each answer (and write the line number!).\n3. Compare your line evidence with your partner.',
         theory: 'Metacognitive Reading Monitoring & Evidence-Based Inference',
         theoryNote: 'Prevents random guessing by requiring textual line citations for every answer.',
         scaffold: {
@@ -1450,6 +1525,7 @@
         pattern: 'S↔S',
         materials: ['10-Sentence Data Card Set / Table'],
         desc: 'Pairs sort 10 authentic sentences about {topic} into two columns (Group A vs. Group B) to discover the pattern governing {focus} before teacher explanation.',
+        boardPrompt: '1. Read the 10 {topic} sentence cards with your partner.\n2. Sort them into Group A and Group B based on how {focus} is used.\n3. Write a 1-sentence rule on your mini-whiteboard explaining the difference!',
         theory: 'Data-Driven Learning (Johns) & 5E Inductive Exploration',
         theoryNote: 'Learners construct deeper rule retention when they formulate hypotheses from language evidence first.',
         scaffold: {
@@ -1474,7 +1550,8 @@
         mins: 6,
         pattern: 'T→C / S↔S',
         materials: ['Chunked Sentence Slide'],
-        desc: 'Build long {focus} sentences backwards from the final stressed word ("...milk tea?" → "...glasses of milk tea?" → "Could I have two glasses of milk tea?") to lock in natural rhythm.',
+        desc: 'Build long {focus} sentences backwards from the final stressed word to lock in natural rhythm and linking.',
+        boardPrompt: '1. Echo each chunk from the end of the sentence to the front.\n2. Keep a steady beat—do not pause between linked words!\n3. Practice saying all 4 {focus} sentences smoothly with your partner.',
         theory: 'Phonological Loop & Prosodic Chunking',
         theoryNote: 'Prevents unnatural word-by-word pausing and linking errors in multi-word functional exponents.',
         scaffold: {
@@ -1500,6 +1577,7 @@
         pattern: 'S↔S',
         materials: ['6–8 Word Cards per Pair', 'Intensity Scale Strip'],
         desc: 'Pairs physically arrange 6–8 related words/modals for {topic} along a low-to-high intensity scale (e.g., mild → strong) and justify placement using {focus}.',
+        boardPrompt: '1. Arrange the word cards on your desk from WEAKEST (left) to STRONGEST (right).\n2. Compare your order with the pair behind you.\n3. Use {focus} to explain why you placed your top word at the strongest end!',
         theory: 'Semantic Field Theory & Embodied Categorization',
         theoryNote: 'Clarifies subtle degree differences (e.g., should vs. must, damp vs. soaked) far better than bilingual word lists.',
         scaffold: {
@@ -1525,6 +1603,7 @@
         pattern: 'S↔S',
         materials: ['Multi-Section Text / Brochure', '6 Rapid-Fire Prompt Cards'],
         desc: 'Partner A reads a rapid clue on {topic}; Partner B races against a 30-second timer to scan the text and point to the exact phrase showing {focus}.',
+        boardPrompt: '1. Partner A: Read Clue #1 aloud.\n2. Partner B: You have 30 seconds to scan the {topic} text and point to the exact answer!\n3. Swap roles after 3 clues.',
         theory: 'Strategic Reading Fluency (Scanning vs. Intensive Decoding)',
         theoryNote: 'Breaks HK learners’ habit of slow word-by-word translation by rewarding targeted keyword scanning.',
         scaffold: {
@@ -1552,6 +1631,7 @@
         pattern: 'T→C',
         materials: ['Chant Rhythm Slide'],
         desc: 'Chant target rhythm, hand-beats, and key phrases for {topic} and {focus} whole-class, then left rows vs. right rows to energize the room.',
+        boardPrompt: '1. Stand or sit tall and follow our 4-beat clap!\n2. Chant the {topic} rhythm together—Left Rows vs. Right Rows.\n3. Round 3: Keep the beat going without teacher help!',
         theory: 'Sweller’s Cognitive Load Theory (Chunking)',
         theoryNote: 'Automates phonological chunks before working memory is taxed by meaning negotiation.',
         scaffold: {
@@ -1577,6 +1657,7 @@
         pattern: 'S↔S',
         materials: ['Visual-Word Matching Handout or Card Set'],
         desc: 'Pairs match 6–8 key vocabulary items for {topic} to visual prompts on screen/cards to prime {focus}.',
+        boardPrompt: '1. Match the 8 {topic} pictures with the correct English word cards.\n2. Cover the words and test your partner using just the pictures!',
         theory: 'Paivio’s Dual Coding Theory',
         theoryNote: 'Creates dual visual-verbal retrieval pathways and avoids slow dictionary lookups.',
         scaffold: {
@@ -1602,6 +1683,7 @@
         pattern: 'S↔S',
         materials: ['Cut-Up Dialogue Strips (1 set/pair)'],
         desc: 'Pairs physically reorder 5 cut-up strips on {topic} on their desk to uncover natural turn-taking and examples of {focus}.',
+        boardPrompt: '1. Arrange the 5 dialogue strips on your desk in logical order (Line 1 has a ★).\n2. Read the dialogue aloud with your partner—one person per role!\n3. Underline every example of {focus}.',
         theory: 'Genre Pedagogy (Text Deconstruction)',
         theoryNote: 'Exposes macro-structure and functional openers before learners generate their own turns.',
         scaffold: {
@@ -1627,6 +1709,7 @@
         pattern: 'T→C',
         materials: ['Desk Sentence-Starter Strip'],
         desc: 'Teacher and one student act out 2 live turns on {topic} at the front while the class listens and signals each time they hear {focus}.',
+        boardPrompt: '1. Watch the live demonstration on {topic} at the front.\n2. Raise 1 finger every time you hear {focus}!\n3. Check your desk starter strip so you are ready for your turn.',
         theory: 'Bandura’s Social Modeling & Willis’s Pre-Task Priming',
         theoryNote: 'Eliminates multi-step instruction confusion in a 38-student room by showing the exact end-product.',
         scaffold: {
@@ -1652,6 +1735,7 @@
         pattern: 'S↔S',
         materials: ['Mini-Whiteboards & Markers', 'Countdown Timer'],
         desc: '2 minutes to brainstorm {topic} ideas in Cantonese/English with desk partner, followed by 3 minutes mapping English phrases for {focus}.',
+        boardPrompt: '1. First 2 mins: Brainstorm {topic} ideas with your partner.\n2. Next 3 mins: Write at least 3 English phrases using {focus} on your mini-whiteboard!\n3. Hold boards up when the timer chimes.',
         theory: 'García & Li’s Pedagogical Translanguaging',
         theoryNote: 'Lowers affective filter and unlocks richer ideas before enforcing English-only task execution.',
         scaffold: {
@@ -1676,7 +1760,8 @@
         mins: 5,
         pattern: 'T→C',
         materials: ['Dilemma Poll Slide'],
-        desc: 'Present a relatable dilemma on {topic}; students stand or signal their stance (1 vs. 2 fingers / left vs. right lean) and justify using {focus}.',
+        desc: 'Present a relatable dilemma on {topic}; students stand or signal their stance (1 vs. 2 fingers) and justify using {focus}.',
+        boardPrompt: '1. Read the {topic} dilemma on screen and choose Option 1 or Option 2.\n2. Show 1 or 2 fingers on "3-2-1 Vote".\n3. Turn to your partner for 30 seconds and explain WHY using {focus}!',
         theory: 'Schema Theory & Krashen’s Affective Filter',
         theoryNote: 'Physical stance commitment sparks genuine communicative curiosity and energizes passive rows.',
         scaffold: {
@@ -1702,6 +1787,7 @@
         pattern: 'S↔S',
         materials: ['5-Keyword Reveal Slide'],
         desc: 'Reveal 5 pivotal words from an upcoming {topic} text/audio; pairs predict the plot or argument in 2 oral sentences using {focus}.',
+        boardPrompt: '1. Look at the 5 clues from our upcoming {topic} story/audio.\n2. With your partner, predict what happens in 2 sentences using {focus}.',
         theory: 'Top-Down Schema Activation & Predictive Processing',
         theoryNote: 'Gives learners an immediate personal stake in reading/listening to verify if their prediction was right.',
         scaffold: {
@@ -1716,7 +1802,7 @@
         }
       },
 
-      // WHILE-TASKS (18)
+      // WHILE-TASKS / PRODUCTION ("YOU DO") (18)
       {
         id: 'while_pic_caption',
         title: 'Picture Prompt Captioning & Speech-Bubble Dialogue',
@@ -1729,6 +1815,7 @@
         pattern: 'S↔S',
         materials: ['2-Panel Comic / Photo Handout'],
         desc: 'Pairs receive a 2-panel scene related to {topic} and write matching captions and speech bubbles applying {focus}.',
+        boardPrompt: '1. Look at the 2-panel {topic} scene on your handout.\n2. Write speech bubbles and a caption using {focus} at least once in each panel.\n3. Swap sheets with the pair behind you to vote on the best line!',
         theory: 'Dual Coding & Situated Meaning-Making',
         theoryNote: 'Visual constraints focus grammar choices tightly while sparking playful creativity across ability levels.',
         scaffold: {
@@ -1754,6 +1841,7 @@
         pattern: 'S↔S',
         materials: ['Cliffhanger Video Clip', 'Reaction Log Sheet'],
         desc: 'Play a short clip on {topic} pausing at 2 cliffhanger freeze-frames; pairs discuss and write predictions/advice using {focus} before watching the reveal.',
+        boardPrompt: '1. When the {topic} video freezes, discuss with your partner what happens next.\n2. Write 2 prediction or advice sentences using {focus} on your Reaction Log.\n3. Watch the reveal to see if you were right!',
         theory: 'Swain’s Output Hypothesis & Predictive Comprehension',
         theoryNote: 'Creates an immediate information gap where learners test their language against the video outcome.',
         scaffold: {
@@ -1779,6 +1867,7 @@
         pattern: 'S↔S',
         materials: ['Graphic Organizer Worksheet', 'Reading/Audio Text'],
         desc: 'While reading or listening about {topic}, pairs populate a Cause-Effect or Timeline flow map highlighting {focus}.',
+        boardPrompt: '1. Read/listen to the {topic} passage and fill in the 5 boxes on your Flow Map.\n2. Highlight every {focus} link.\n3. Cover the passage and retell the sequence to your partner using only your map!',
         theory: 'Sweller’s Cognitive Load Theory & Dual Coding',
         theoryNote: 'Externalizes text macro-structure visually so learners process relationships rather than decoding word-by-word.',
         scaffold: {
@@ -1804,6 +1893,7 @@
         pattern: 'S↔S',
         materials: ['Kernel Sentence Worksheet', 'Mini-Whiteboards'],
         desc: 'Pairs merge short choppy sentences about {topic} into cohesive complex sentences using {focus}.',
+        boardPrompt: '1. Join each pair of short {topic} sentences into one smooth sentence using {focus}.\n2. Check your comma placement!\n3. Write your best combined sentence on your mini-whiteboard.',
         theory: 'Focus on Form & Worked-Example Effect',
         theoryNote: 'Builds syntactic maturity directly applicable to HK TSA & school composition.',
         scaffold: {
@@ -1829,6 +1919,7 @@
         pattern: 'T→C / S↔S',
         materials: ['Annotated Model Text', 'Writing Frame Handout'],
         desc: 'Color-code a model text on {topic} for structure and {focus}, co-write Para 1 together, then pairs draft Para 2.',
+        boardPrompt: '1. Highlight the structure and {focus} features in the model {topic} text.\n2. Help build Paragraph 1 together on the board.\n3. With your partner, draft Paragraph 2 using at least 3 {focus} examples!',
         theory: 'Rose & Martin’s Genre Pedagogy (Teaching-Learning Cycle)',
         theoryNote: 'Bridges reading to writing via Gradual Release of Responsibility (I Do → We Do → You Do).',
         scaffold: {
@@ -1854,6 +1945,7 @@
         pattern: 'S↔S',
         materials: ['Info-Gap Worksheet A & B', 'Folder Shields'],
         desc: 'Partner A and Partner B hold complementary grids on {topic} and ask targeted questions using {focus} to complete missing slots.',
+        boardPrompt: '1. Put your folder shield upright between your desks—NO peeking!\n2. Ask your partner questions using {focus} to fill in the missing {topic} boxes.\n3. Compare grids at the end to check accuracy.',
         theory: 'Long’s Interaction Hypothesis & Swain’s Output Hypothesis',
         theoryNote: 'Creates an authentic need to negotiate meaning and self-repair within fixed HK classroom rows.',
         scaffold: {
@@ -1879,6 +1971,7 @@
         pattern: 'S↔S',
         materials: ['Picture A & Picture B Handouts', 'Folder Shields'],
         desc: 'Partners hold nearly identical illustrations of {topic} with 6 subtle differences; without peeking, they describe positions and actions using {focus} to circle all 6.',
+        boardPrompt: '1. Keep Picture A and Picture B hidden behind your folder shield!\n2. Take turns describing your {topic} scene using {focus} to find all 6 differences.\n3. Circle each difference as you discover it.',
         theory: 'Pica’s Two-Way Information Gap & Precision Output',
         theoryNote: 'Forces precise prepositions, quantifiers, and verb tenses because vague descriptions fail to locate differences.',
         scaffold: {
@@ -1904,6 +1997,7 @@
         pattern: 'S↔S',
         materials: ['4 Wall/End-of-Row Text Strips', 'Recording Sheet'],
         desc: 'One Runner per pair walks briskly to a posted {topic} strip at the row end, memorizes 1 chunk containing {focus}, returns, and dictates it accurately to the Writer (swap halfway).',
+        boardPrompt: '1. Runner: Walk quietly to the {topic} strip, memorize 1 phrase with {focus}, and whisper it to your Writer.\n2. Writer: Write it down accurately (Runners cannot touch the pen!).\n3. Swap roles after Strip 2!',
         theory: 'All-Skills Integration & Phonological Working Memory',
         theoryNote: 'Channels high energy into disciplined accuracy: Runners cannot shout across the room or touch the pen.',
         scaffold: {
@@ -1929,6 +2023,7 @@
         pattern: 'S↔S',
         materials: ['Countdown Timer', '3-Bullet Prompt Card'],
         desc: 'Students speak on {topic} using {focus} to Partner 1 for 2 mins, turn to a new neighbor for 90 secs, and a 3rd neighbor for 60 secs—building automaticity without notes.',
+        boardPrompt: '1. Round 1 (2 mins): Speak about {topic} using {focus} to your desk partner.\n2. Round 2 (90 secs): Turn to a new neighbor and share the SAME message faster!\n3. Round 3 (60 secs): No notes—beat the clock with a 3rd neighbor!',
         theory: 'Nation’s 4/3/2 Technique (Proceduralization & Fluency)',
         theoryNote: 'Repeating the same communicative message under shrinking time constraints eliminates hesitation and boosts speech rate.',
         scaffold: {
@@ -1954,6 +2049,7 @@
         pattern: 'S-S-S',
         materials: ['Split Jigsaw Texts (A/B/C)', 'Shared Summary Table'],
         desc: 'A 3-part passage on {topic} is split across Trios (A, B, C). Students huddle with same-letter peers, then return to explain orally using {focus}.',
+        boardPrompt: '1. Read your assigned {topic} section (A, B, or C) and check key facts with your Expert group.\n2. Return to your Trio and explain your section in English using {focus}—do NOT just show your paper!',
         theory: 'Aronson’s Jigsaw Cooperative Learning & Swain’s Output',
         theoryNote: 'Builds purposeful movement and ensures individual accountability in oral summarizing.',
         scaffold: {
@@ -1978,7 +2074,8 @@
         mins: 15,
         pattern: 'S↔S',
         materials: ['2 Short Audio Clips or Read-Aloud Witness Cards', 'Comparison Grid'],
-        desc: 'Half the class listens to/reads Witness A’s account on {topic} while the other half processes Witness B; pairs then interview each other using {focus} to reconcile both versions.',
+        desc: 'Half the class processes Witness A’s account on {topic} while the other half processes Witness B; pairs interview each other using {focus} to reconcile both versions.',
+        boardPrompt: '1. Listen/read your Witness account on {topic} and jot 4 keyword notes.\n2. Turn over your card and interview your partner using {focus} to find what happened!',
         theory: 'Interactive Listening & Information Synthesis',
         theoryNote: 'Transforms passive comprehension into purposeful peer questioning to uncover discrepancies.',
         scaffold: {
@@ -2004,6 +2101,7 @@
         pattern: 'S↔S',
         materials: ['Short Teacher Passage (70w)', '4-Box Keyword Grid'],
         desc: 'Teacher reads a short 70-word text on {topic} twice at natural speed; students jot keywords only, then reconstruct a grammatical version using {focus}.',
+        boardPrompt: '1. Listening 1: Pens DOWN—listen for the main idea of {topic}.\n2. Listening 2: Jot key nouns and verbs only in your 4 boxes.\n3. Work with your partner to rebuild the full paragraph using accurate {focus}!',
         theory: 'Swain’s Output Hypothesis & Schmidt’s Noticing',
         theoryNote: 'Pushes learners to pool grammatical knowledge while reconstructing meaning.',
         scaffold: {
@@ -2029,6 +2127,7 @@
         pattern: 'S↔S',
         materials: ['3×3 Bingo Survey Grid'],
         desc: 'Students stand/turn to interview 5 peers within a 6-neighbor zone (front, back, left, right, diagonals) about {topic} using {focus}.',
+        boardPrompt: '1. Stand and ask 5 neighbors around your desk full questions using {focus}.\n2. Keep your own pen—write your classmate’s name only after they answer in a full sentence!\n3. Shout "Line!" when you complete 3 boxes in a row.',
         theory: 'Communicative Language Teaching (CLT)',
         theoryNote: 'Delivers physical movement and high-repetition oral practice without congesting narrow HK classroom aisles.',
         scaffold: {
@@ -2053,7 +2152,8 @@
         mins: 16,
         pattern: 'Ind → S↔S → S-S-S',
         materials: ['Problem Scenario & 6 Option List'],
-        desc: 'Learners select 3 solutions for {topic} solo (2m), negotiate a shared Top 3 in pairs (5m), then turn to merge into a group of 4 agreeing on a single Top 2 using {focus} (6m).',
+        desc: 'Learners select 3 solutions for {topic} solo (2m), negotiate a shared Top 3 in pairs (5m), then merge into a group of 4 agreeing on a Top 2 using {focus} (6m).',
+        boardPrompt: '1. Solo (2m): Pick your Top 3 ideas for {topic}.\n2. Pairs (5m): Agree on a shared Top 3 using {focus}.\n3. Groups of 4 (6m): Turn around and negotiate ONE final Top 2—everyone must give a reason!',
         theory: 'Graduated Scaffolding & Repeated Argumentation',
         theoryNote: 'Solo prep ensures even shy students bring ideas into pair/group negotiation rather than staying silent.',
         scaffold: {
@@ -2079,6 +2179,7 @@
         pattern: 'S-S-S',
         materials: ['Diamond-9 Option Cards / Sheet'],
         desc: 'Front pair turns around to back pair (groups of 4) to physically arrange 9 option cards for {topic} into a Diamond-9 priority grid using {focus}.',
+        boardPrompt: '1. Front pair turn to back pair (groups of 4).\n2. Arrange the 9 {topic} cards into a Diamond shape (Top = most important, Bottom = least).\n3. Prepare to justify your #1 choice using {focus}!',
         theory: 'Vygotsky’s ZPD (Peer Mediation) & Willis’s TBLT',
         theoryNote: 'Hands-on card manipulation anchors persuasive reasoning around a tangible shared decision.',
         scaffold: {
@@ -2103,7 +2204,8 @@
         mins: 12,
         pattern: 'S↔S',
         materials: ['Situation Cue Card (No Grammar Hints)'],
-        desc: 'Before explicit grammar teaching, pairs attempt a realistic {topic} encounter using whatever English they currently command while the teacher notes authentic language gaps for {focus}.',
+        desc: 'Before explicit grammar teaching, pairs attempt a realistic {topic} encounter using whatever English they currently command while teacher notes language gaps.',
+        boardPrompt: '1. Read your {topic} role card with your partner.\n2. Act out the 2-minute situation in English right now—do not worry about mistakes!\n3. Notice which phrases feel hard to say so we can upgrade them next.',
         theory: 'Kolb’s Concrete Experience & Test–Teach–Test Diagnostics',
         theoryNote: 'Creates felt communicative need so learners pay sharp attention during the subsequent rule conceptualization stage.',
         scaffold: {
@@ -2129,6 +2231,7 @@
         pattern: 'S↔S',
         materials: ['Role Cards A/B', 'Surprise Twist Cards'],
         desc: 'Pairs act out a realistic {topic} scenario applying {focus}, then flip a surprise Twist Card mid-dialogue requiring spontaneous adaptation.',
+        boardPrompt: '1. Act out your {topic} role-play with your partner using {focus} (at least 3 turns).\n2. When you hear the chime, flip your Twist Card and solve the new problem in English!',
         theory: 'Willis’s TBLT (Spontaneous Meaning Negotiation)',
         theoryNote: 'Prevents robotic textbook memorization by forcing genuine improvisation under a realistic constraint.',
         scaffold: {
@@ -2154,6 +2257,7 @@
         pattern: 'S↔S',
         materials: ['4-Panel Blank-Climax Comic Sheet'],
         desc: 'Pairs receive a 4-panel comic strip on {topic} where Panel 3 is blank; they sketch the turning point and draft 5–6 sentences using {focus}.',
+        boardPrompt: '1. Sketch the missing climax in Panel 3 of your {topic} comic strip (3 mins max).\n2. Draft 5–6 sentences telling the story using {focus}.\n3. Rule: You may use the word "then" only ONCE!',
         theory: 'EDB Language Arts & Dual Coding Theory',
         theoryNote: 'Visual storyboarding scaffolds plot tension and dialogue before committing sentences to paper.',
         scaffold: {
@@ -2179,6 +2283,7 @@
         pattern: 'S-S-S',
         materials: ['A4 Poster Paper', 'Color Markers (after Text Gate)'],
         desc: 'Trios synthesize {focus} into a 1-page A4 campaign flyer on {topic} combining a catchy slogan, 3 actionable tips, and a visual icon.',
+        boardPrompt: '1. Draft 1 catchy slogan and 3 tips on {topic} using {focus}.\n2. Show your draft sentences to get a stamp BEFORE collecting colored markers!\n3. Prepare a 30-second pitch for your flyer.',
         theory: 'Multimodal Literacy & EDB Values Education',
         theoryNote: 'Integrates persuasive visual-verbal design with cross-curricular life-wide learning themes.',
         scaffold: {
@@ -2206,6 +2311,7 @@
         pattern: 'Ind / T→C',
         materials: ['Mini-Whiteboards & Markers', '3-Item Hinge Slide'],
         desc: 'Display 3 rapid diagnostic items testing {focus} in {topic}; every student writes A/B/C or a short phrase and holds boards up on "3-2-1 Show".',
+        boardPrompt: '1. Read each {topic} question on screen and write your answer on your mini-whiteboard.\n2. Keep your board flat on your chest until "3-2-1 SHOW!"',
         theory: 'Wiliam’s Formative Assessment (Hinge Questions)',
         theoryNote: 'Captures 100% class mastery data in 60 seconds rather than sampling only 2 hand-raisers.',
         scaffold: {
@@ -2231,6 +2337,7 @@
         pattern: 'Ind',
         materials: ['Exit Ticket Half-Slips'],
         desc: 'Students complete a half-slip prompt on {topic} applying {focus} independently before packing up.',
+        boardPrompt: '1. Work independently on your Exit Ticket slip (3 mins).\n2. Write 2 original sentences on {topic} using {focus} and circle your confidence level before handing it in!',
         theory: 'Retrieval Practice & Mastery Learning',
         theoryNote: 'Isolates individual attainment from pair/group scaffolding to inform next lesson’s warm-up.',
         scaffold: {
@@ -2256,6 +2363,7 @@
         pattern: 'T→C / S↔S',
         materials: ['Whiteboard / Visualizer'],
         desc: 'Teacher writes 3 anonymized sentences heard during the {topic} task on the board (2 with {focus} slips, 1 strong model); pairs upgrade them.',
+        boardPrompt: '1. Look at the 3 sentences from today’s {topic} task on the board.\n2. Two have {focus} slips and one is a star model—work with your partner to spot and upgrade the slips!',
         theory: 'Schmidt’s Noticing Hypothesis & Willis’s Language Focus',
         theoryNote: 'Targets actual learner errors at the moment of peak communicative relevance without public embarrassment.',
         scaffold: {
@@ -2281,6 +2389,7 @@
         pattern: 'S↔S',
         materials: ['Peer Feedback Checklist Slips'],
         desc: 'Pairs swap {topic} drafts or role-play sheets and tick 2 met {focus} criteria plus 1 specific language upgrade.',
+        boardPrompt: '1. Swap your {topic} work with your partner.\n2. Give ★ Two Stars where they used {focus} well, and 🪄 One Wish for a specific improvement.\n3. Take 2 minutes to polish your own draft!',
         theory: 'Metacognition & Self-Regulated Learning',
         theoryNote: 'Trains learners to internalize rubric criteria rather than relying solely on red-pen teacher marking.',
         scaffold: {
@@ -2306,6 +2415,7 @@
         pattern: 'S-S-S',
         materials: ['Criterion Sticker Dots'],
         desc: 'Groups pass or rotate to view completed {topic} work across rows, reading peers’ work and placing 2 criterion stickers for best use of {focus}.',
+        boardPrompt: '1. Pass your {topic} work clockwise to the next group.\n2. Read carefully and place your 2 stickers for best use of {focus} and clearest message!',
         theory: 'Authentic Audience & Social Constructivism',
         theoryNote: 'Structured row-rotation or clockwise passing gives student output a real peer readership without aisle chaos.',
         scaffold: {
@@ -2331,6 +2441,7 @@
         pattern: 'T→C',
         materials: ['30s Countdown Timer', 'Listener Tally Card'],
         desc: '3–4 pairs/trios stand to deliver a crisp 30-second summary on {topic} using {focus} while the class listens to ask 1 follow-up question.',
+        boardPrompt: '1. Presenters: Stand and share your {topic} summary in 30 seconds using {focus}!\n2. Listeners: Record 1 key idea on your tally card and get ready to ask 1 question.',
         theory: 'Swain’s Output Hypothesis (Pushed Output)',
         theoryNote: 'Public reporting motivates learners to polish accuracy and fluency before presenting.',
         scaffold: {
@@ -2356,6 +2467,7 @@
         pattern: 'S↔S → T→C',
         materials: ['3-Step Debrief Slide'],
         desc: 'Pairs debrief their {topic} task across 3 prompts: 1) What worked/stalled? 2) Which {focus} phrases helped? 3) What will we change in Round 2?',
+        boardPrompt: '1. Reflect with your partner on your {topic} role-play:\n   • What worked well?\n   • Which phrase was hardest to say in English?\n   • What will you improve in Round 2?',
         theory: 'Kolb’s Reflective Observation & Metacognitive Transfer',
         theoryNote: 'Bridges concrete task experience to abstract rule conceptualization and improved re-application.',
         scaffold: {
@@ -2382,12 +2494,15 @@
         topic: '',
         langStrand: 'Speaking',
         langSubskill: 'Functional Exchanges (Requests, Advice, Apologies)',
+        langSubskillCustom: '',
         lang: '',
         knowledgeObj: '',
         verb: 'Apply|2',
+        verbCustom: '',
         target: '',
         criterion: '',
         edbValue: '',
+        edbValueCustom: '',
         attitudeDesc: '',
         constraints: { fixedRows: true, noDevices: true, l1Buffer: true, senSupport: false, kinestheticNeed: false },
         splitIndex: null,
@@ -2402,12 +2517,15 @@
         topic: 'Ordering food & drinks at a HK cha chaan teng',
         langStrand: 'Speaking',
         langSubskill: 'Functional Exchanges (Requests, Advice, Apologies)',
+        langSubskillCustom: '',
         lang: "Polite requests ('Could I have...?') & count/non-count food nouns",
         knowledgeObj: "Understand how to pair countable and uncountable food nouns with quantifiers ('a bowl/glass/slice of') in polite requests.",
         verb: 'Negotiate|3',
+        verbCustom: '',
         target: 'food & drink orders using polite requests and quantifiers',
         criterion: 'in seated pairs using a bilingual-glossed menu card, completing at least 3 accurate turns',
         edbValue: 'Respect for Others',
+        edbValueCustom: '',
         attitudeDesc: 'Use polite softening phrases and listen attentively to service staff and peers during role-play.',
         constraints: { fixedRows: true, noDevices: true, l1Buffer: true, senSupport: true, kinestheticNeed: false },
         splitIndex: null,
@@ -2431,11 +2549,41 @@
           support: 'Emerging: Use the quantifier table ("a bowl/glass/slice of") pasted in your notebook. | Stretch: Write a 4-line mini-dialogue.'
         },
         sequence: [
-          { libId: 'inst_picture_prompt', mins: 6, customNote: 'Project photo of a busy HK cha chaan teng menu board; elicit food/drink nouns and group into countable vs. uncountable.', adaptations: [] },
-          { libId: 'drill_substitution', mins: 7, customNote: 'Row-by-row oral substitution drill using "Could I have a bowl/glass/plate of ___?" as menu pictures flash on screen.', adaptations: [] },
-          { libId: 'pre_fishbowl_demo', mins: 5, customNote: 'Teacher acts as waiter; 1 student orders from screen menu. Class raises 1 finger each time they hear polite request + quantifier.', adaptations: [] },
-          { libId: 'while_roleplay_twist', mins: 15, customNote: 'Seated pairs run Customer/Waiter role-play using Menu A/B, then flip Twist Card ("Iced lemon tea is sold out" / "Only HK$45 left").', adaptations: [] },
-          { libId: 'post_error_board', mins: 7, customNote: 'Project 3 overheard sentences (e.g., "I want two milks tea") for pairs to spot count/non-count & politeness upgrades.', adaptations: [] }
+          {
+            libId: 'inst_picture_prompt',
+            mins: 6,
+            customNote: 'I Do (Lead-In): Project photo of a busy HK cha chaan teng menu board; elicit food/drink nouns and model grouping into countable vs. uncountable.',
+            boardPrompt: '1. Look at the Cha Chaan Teng menu board on screen.\n2. Share 2 food or drink items you see.\n3. Help sort them into Countable vs. Uncountable columns!',
+            adaptations: []
+          },
+          {
+            libId: 'drill_substitution',
+            mins: 7,
+            customNote: 'We Do (Guided Practice): Row-by-row oral substitution drill using "Could I have a bowl/glass/plate of ___?" as menu pictures flash on screen.',
+            boardPrompt: '1. Look at the food picture on screen.\n2. Say the full polite request aloud with your row:\n   "Could I have a [bowl / glass / plate] of ___?"\n3. Practice all 6 items with your desk partner!',
+            adaptations: []
+          },
+          {
+            libId: 'pre_fishbowl_demo',
+            mins: 5,
+            customNote: 'We Do (Model Demo): Teacher acts as waiter; 1 student orders from screen menu. Class raises 1 finger each time they hear polite request + quantifier.',
+            boardPrompt: '1. Watch the live Cha Chaan Teng ordering demo at the front.\n2. Raise 1 finger every time you hear "Could I have..." + a quantifier!',
+            adaptations: []
+          },
+          {
+            libId: 'while_roleplay_twist',
+            mins: 15,
+            customNote: 'You Do (Independent Production): Seated pairs run Customer/Waiter role-play using Menu A/B, then flip Twist Card ("Iced lemon tea is sold out" / "Only HK$45 left").',
+            boardPrompt: '1. Partner A = Customer | Partner B = Waiter.\n2. Order at least 3 food/drink items politely using "Could I have...?"\n3. At the chime, flip your Twist Card and solve the menu surprise!',
+            adaptations: []
+          },
+          {
+            libId: 'post_error_board',
+            mins: 7,
+            customNote: 'Consolidation: Project 3 overheard sentences (e.g., "I want two milks tea") for pairs to spot count/non-count & politeness upgrades.',
+            boardPrompt: '1. Look at the 3 customer orders on the board.\n2. Spot the 2 quantifier/politeness slips and rewrite them accurately with your partner!',
+            adaptations: []
+          }
         ]
       },
       s1_eco: {
@@ -2445,12 +2593,15 @@
         topic: 'Green Campus & Reducing Plastic Waste in Hong Kong',
         langStrand: 'Writing',
         langSubskill: 'Genre Conventions & Register (Story, Letter, Notice)',
+        langSubskillCustom: '',
         lang: "Modals of obligation/advice ('should', 'must', 'ought to') & persuasive imperatives",
         knowledgeObj: "Distinguish degrees of obligation and advice ('must' vs. 'ought to / should') in persuasive public notices.",
         verb: 'Compose|3',
+        verbCustom: '',
         target: 'a persuasive eco-campaign slogan and 3 actionable tips using modals',
         criterion: 'in trios on an A4 flyer, incorporating at least 3 distinct modal verbs accurately',
         edbValue: 'Responsibility',
+        edbValueCustom: '',
         attitudeDesc: 'Demonstrate civic and environmental responsibility by proposing practical waste-reduction actions for school.',
         constraints: { fixedRows: true, noDevices: true, l1Buffer: false, senSupport: false, kinestheticNeed: true },
         splitIndex: null,
@@ -2474,10 +2625,34 @@
           support: 'Use the 3 sentence frames from your flyer and check pronunciation of "ought to" and "mustn’t".'
         },
         sequence: [
-          { libId: 'inst_explicit_grammar', mins: 7, customNote: 'Deconstruct 3 real HK MTR/campus notices; contrast strength of obligation ("must" vs. "ought to / should") with 2 CCQs.', adaptations: [] },
-          { libId: 'drill_textbook_gapfill', mins: 8, customNote: 'Complete Textbook Unit 4 p. 51 modal gap-fill (8 items); pairs circle context clues justifying strong vs. mild advice.', adaptations: [] },
-          { libId: 'while_campaign_pitch', mins: 18, customNote: 'Trios design an A4 Green Campus flyer. Enforce Text-First Gate (teacher stamps 3 modal sentences before handing out markers).', adaptations: [] },
-          { libId: 'post_gallery_vote', mins: 7, customNote: 'Row-rotation gallery walk: pass flyers clockwise across rows; peers place 2 sticker dots (Best Modal Accuracy / Strongest Slogan).', adaptations: [] }
+          {
+            libId: 'inst_explicit_grammar',
+            mins: 7,
+            customNote: 'Deconstruct 3 real HK MTR/campus notices; contrast strength of obligation ("must" vs. "ought to / should") with 2 CCQs.',
+            boardPrompt: '1. Read the 3 campus & MTR notices on screen.\n2. Compare how strong "must" sounds vs. "should / ought to".',
+            adaptations: []
+          },
+          {
+            libId: 'drill_textbook_gapfill',
+            mins: 8,
+            customNote: 'Complete Textbook Unit 4 p. 51 modal gap-fill (8 items); pairs circle context clues justifying strong vs. mild advice.',
+            boardPrompt: '1. Complete Unit 4 p. 51 (Items 1–8) using must / should / ought to.\n2. Circle the clue in each sentence and compare with your partner!',
+            adaptations: []
+          },
+          {
+            libId: 'while_campaign_pitch',
+            mins: 18,
+            customNote: 'Trios design an A4 Green Campus flyer. Enforce Text-First Gate (teacher stamps 3 modal sentences before handing out markers).',
+            boardPrompt: '1. In trios, draft 1 catchy Green Campus slogan + 3 action tips using modals.\n2. Get your 3 sentences stamped BEFORE collecting colored markers!',
+            adaptations: []
+          },
+          {
+            libId: 'post_gallery_vote',
+            mins: 7,
+            customNote: 'Row-rotation gallery walk: pass flyers clockwise across rows; peers place 2 sticker dots (Best Modal Accuracy / Strongest Slogan).',
+            boardPrompt: '1. Pass your flyer clockwise to the next group.\n2. Read their tips and place 2 stickers for Best Modal Use and Strongest Slogan!',
+            adaptations: []
+          }
         ]
       },
       s2_mystery: {
@@ -2487,12 +2662,15 @@
         topic: 'A Midnight Mystery on the Star Ferry (Narrative Writing)',
         langStrand: 'Writing',
         langSubskill: 'Sentence Structure & Clause Combining',
+        langSubskillCustom: '',
         lang: 'Past continuous vs. past simple for interrupted actions & sensory adjectives',
         knowledgeObj: 'Understand how past continuous sets background atmosphere while past simple signals a sudden interrupting event.',
         verb: 'Compose|3',
+        verbCustom: '',
         target: 'a suspenseful 2-paragraph story climax contrasting past continuous and past simple',
         criterion: 'in pairs using a 4-panel comic prompt, with at least 3 accurate interrupted-action clauses',
         edbValue: 'Unity',
+        edbValueCustom: '',
         attitudeDesc: 'Collaborate constructively with a writing partner to co-plan plot tension and give encouraging peer feedback.',
         constraints: { fixedRows: true, noDevices: true, l1Buffer: true, senSupport: true, kinestheticNeed: false },
         splitIndex: 3,
@@ -2516,12 +2694,12 @@
           support: 'Emerging: Use the 4-panel sentence starter strip. | Core/Stretch: Include 3 "when/while" interrupted-action clauses.'
         },
         sequence: [
-          { libId: 'inst_video_clip', mins: 8, customNote: 'Play 90-sec night ferry crossing video clip with suspense audio; pairs list 5 sensory sights/sounds and predict what happens next.', adaptations: [] },
-          { libId: 'inst_board_thinkaloud', mins: 8, customNote: 'Model on visualizer how to combine background action + sudden event using timeline diagram ("The ferry was approaching TST when...").', adaptations: [] },
-          { libId: 'drill_unscramble', mins: 9, customNote: 'Pairs physically unscramble 6 color-coded suspense clause strips and insert commas accurately after initial "While..." clauses.', adaptations: [] },
-          { libId: 'while_genre_deconstruct', mins: 18, customNote: 'Color-code a model suspense climax for sensory hooks & interrupted actions; co-write Para 1 together on board.', adaptations: [] },
-          { libId: 'while_story_chain', mins: 20, customNote: 'Pairs draw Panel 3 turning point on their Star Ferry comic strip and draft Para 2 climax (cap "then" at 1 use).', adaptations: [] },
-          { libId: 'post_two_stars', mins: 7, customNote: 'Swap drafts with back pair; tick 2 stars (interrupted action + vivid verb) and 1 wish before final edit.', adaptations: [] }
+          { libId: 'inst_video_clip', mins: 8, customNote: 'Play 90-sec night ferry crossing video clip with suspense audio; pairs list 5 sensory sights/sounds and predict what happens next.', boardPrompt: '1. Watch the night Star Ferry clip.\n2. Jot down 5 sights or sounds you notice, then predict what happens next!', adaptations: [] },
+          { libId: 'inst_board_thinkaloud', mins: 8, customNote: 'Model on visualizer how to combine background action + sudden event using timeline diagram ("The ferry was approaching TST when...").', boardPrompt: '1. Watch the timeline diagram on screen.\n2. Notice how Past Continuous sets the scene and Past Simple interrupts it!', adaptations: [] },
+          { libId: 'drill_unscramble', mins: 9, customNote: 'Pairs physically unscramble 6 color-coded suspense clause strips and insert commas accurately after initial "While..." clauses.', boardPrompt: '1. Unscramble the 6 Star Ferry sentence strips with your partner.\n2. Check comma placement after "While..." clauses!', adaptations: [] },
+          { libId: 'while_genre_deconstruct', mins: 18, customNote: 'Color-code a model suspense climax for sensory hooks & interrupted actions; co-write Para 1 together on board.', boardPrompt: '1. Highlight interrupted actions in the model story.\n2. Co-write Paragraph 1 together before drafting Paragraph 2 in pairs!', adaptations: [] },
+          { libId: 'while_story_chain', mins: 20, customNote: 'Pairs draw Panel 3 turning point on their Star Ferry comic strip and draft Para 2 climax (cap "then" at 1 use).', boardPrompt: '1. Sketch the turning point in Panel 3 (3 mins).\n2. Write Paragraph 2 (5–6 sentences) with at least 3 when/while clauses—use "then" only ONCE!', adaptations: [] },
+          { libId: 'post_two_stars', mins: 7, customNote: 'Swap drafts with back pair; tick 2 stars (interrupted action + vivid verb) and 1 wish before final edit.', boardPrompt: '1. Swap drafts with the pair behind you.\n2. Give ★ Two Stars (when/while clause + vivid verb) and 🪄 One Wish!', adaptations: [] }
         ]
       },
       s2_kolb_dilemma: {
@@ -2531,12 +2709,15 @@
         topic: 'Handling Rush-Hour Priority Seat & Speakerphone Dilemmas on the MTR',
         langStrand: 'Speaking',
         langSubskill: 'Functional Exchanges (Requests, Advice, Apologies)',
+        langSubskillCustom: '',
         lang: "Polite indirect requests ('Would you mind + -ing?') & second conditional ('If I were...')",
         knowledgeObj: "Recognize how indirect phrasing ('Would you mind...') softens requests and avoids conflict in public spaces.",
         verb: 'Negotiate|3',
+        verbCustom: '',
         target: 'polite de-escalation responses in public transport dilemmas',
         criterion: 'through an experiential role-play, debrief reflection, and second-round re-test',
         edbValue: 'Empathy',
+        edbValueCustom: '',
         attitudeDesc: 'Show empathy and civic consideration toward fellow commuters when addressing shared public-space conflicts.',
         constraints: { fixedRows: true, noDevices: true, l1Buffer: true, senSupport: false, kinestheticNeed: true },
         splitIndex: null,
@@ -2554,59 +2735,66 @@
           support: 'Use the 3 softening stems ("Excuse me, would you mind...", "I was wondering if...") from today’s board web.'
         },
         sequence: [
-          { libId: 'pre_open_schema', mins: 5, customNote: '1. Frame Experience: Project MTR priority-seat photo; students signal stance (1 = speak up directly, 2 = stay quiet) and tell partner why.', adaptations: [] },
-          { libId: 'while_cold_roleplay', mins: 12, customNote: '2. Concrete Experience: Pairs attempt an unscripted 2-minute MTR commuter encounter (loud speakerphone) without grammar prompts.', adaptations: [] },
-          { libId: 'post_kolb_debrief', mins: 7, customNote: '3. Reflective Observation: Pairs debrief what worked vs. stalled and quote 1 phrase they struggled to express politely.', adaptations: [] },
-          { libId: 'inst_pragmatic_contrast', mins: 8, customNote: '4. Abstract Conceptualization: Contrast blunt vs. polite MTR requests and extract the softening formula with 2 CCQs.', adaptations: [] },
-          { libId: 'post_elevator_pitch', mins: 8, customNote: '5. Active Experimentation: Pairs re-run a fresh MTR scenario applying the upgraded softening formula and perform a 30s demo.', adaptations: [] }
+          { libId: 'pre_open_schema', mins: 5, customNote: '1. Frame Experience: Project MTR priority-seat photo; students signal stance (1 = speak up directly, 2 = stay quiet) and tell partner why.', boardPrompt: '1. Look at the MTR dilemma on screen.\n2. Show 1 finger (speak up) or 2 fingers (stay quiet) and tell your partner WHY!', adaptations: [] },
+          { libId: 'while_cold_roleplay', mins: 12, customNote: '2. Concrete Experience: Pairs attempt an unscripted 2-minute MTR commuter encounter (loud speakerphone) without grammar prompts.', boardPrompt: '1. Act out the 2-minute MTR commuter scene with your partner right now.\n2. Notice which phrases feel awkward or too blunt!', adaptations: [] },
+          { libId: 'post_kolb_debrief', mins: 7, customNote: '3. Reflective Observation: Pairs debrief what worked vs. stalled and quote 1 phrase they struggled to express politely.', boardPrompt: '1. Debrief with your partner: What worked? What sounded too direct?\n2. Write down 1 line you want to say more politely!', adaptations: [] },
+          { libId: 'inst_pragmatic_contrast', mins: 8, customNote: '4. Abstract Conceptualization: Contrast blunt vs. polite MTR requests and extract the softening formula with 2 CCQs.', boardPrompt: '1. Compare the blunt vs. polite MTR lines on screen.\n2. Notice how "Would you mind + -ing?" softens the request!', adaptations: [] },
+          { libId: 'post_elevator_pitch', mins: 8, customNote: '5. Active Experimentation: Pairs re-run a fresh MTR scenario applying the upgraded softening formula and perform a 30s demo.', boardPrompt: '1. Re-run your MTR role-play using "Would you mind + -ing?"\n2. Volunteer pairs perform a 30-second demo!', adaptations: [] }
         ]
       }
     };
 
     // -------------------------------------------------------------------------
-    // 5. INTERACTIVE 6-STEP FIRST-TIME WALKTHROUGH TOUR
+    // 5. INTERACTIVE 7-STEP WALKTHROUGH TOUR
     // -------------------------------------------------------------------------
     const TOUR_STEPS = [
       {
         targetId: 'tour-target-presets',
-        tag: 'Step 1 of 6 · Examples',
+        tag: 'Step 1 of 7 · Quick Examples',
         title: 'Start Blank—or Click Here for Ready-Made Lesson Examples',
-        desc: 'You are starting on a clean Blank Canvas. Click the highlighted dropdown in the top bar anytime to inspect complete HK P4–S2 worked examples (PPP, Genre Cycle, or Kolb Experiential).',
+        desc: 'You are starting on a clean Blank Canvas. Click the highlighted preset menu anytime to load worked HK lesson examples (PPP, Genre Cycle, or Kolb Experiential).',
         showLoadDemoBtn: true
       },
       {
         targetId: 'tour-target-context',
-        tag: 'Step 2 of 6 · Focus & KSA',
-        title: 'Define Language Focus & KSA Objectives',
-        desc: 'Choose your Main Strand (Reading, Writing, Listening, Speaking, or Grammar & Vocab) and Sub-Skill, type your {focus} language items, and set Knowledge, Skills, and EDB Priority Value (Attitude) goals.',
+        tag: 'Step 2 of 7 · Focus & KSA',
+        title: 'Set Language Focus & KSA Objectives (Including "Other")',
+        desc: 'Pick your Main Strand (Speaking, Reading, Writing, Listening, or Grammar & Vocab) and Sub-Skill, type your {focus} language items, and fill in Knowledge, Skills, and EDB Priority Value (Attitude)—or select "Other" to type your own.',
         showLoadDemoBtn: false
       },
       {
         targetId: 'tour-target-pathway',
-        tag: 'Step 3 of 6 · Pathways',
-        title: 'Switch Between 6 Pedagogical Pathways',
-        desc: 'Structure lessons using Pre–While–Post (TBLT), PPP, Harmer’s ESA, Genre Teaching–Learning Cycle, 5E Inquiry, or Kolb’s Experiential Cycle. Switching pathways dynamically updates stage labels and Co-Pilot rules.',
+        tag: 'Step 3 of 7 · Pathways',
+        title: 'Choose Your Pedagogical Pathway (Including PPP I→We→You)',
+        desc: 'Switch between Pre–While–Post (TBLT), PPP (I Do → We Do → You Do), Harmer’s ESA, Genre Cycle, 5E Inquiry, or Kolb’s Experiential Cycle. Stage labels and Co-Pilot checks adapt automatically.',
         showLoadDemoBtn: false
       },
       {
         targetId: 'tour-target-library',
-        tag: 'Step 4 of 6 · Block Bank',
-        title: 'Filter 48 Classroom Blocks & Build Your Timeline',
-        desc: 'Filter activities by Stage, Language Skill, Modality (Visual, Auditory, Kinesthetic, Social), or Control level, then click + Add or drag cards onto the scrollable center timeline.',
+        tag: 'Step 4 of 7 · Block Bank & Editing',
+        title: 'Add Blocks & Edit Both Teacher Steps and Board Prompts',
+        desc: 'Filter the 48 blocks on the left and click + Add. Inside each timeline card, click directly into the two text boxes to edit your Teacher Plan Steps and the 📺 Student Board Instructions projected in Board/Demo View.',
+        showLoadDemoBtn: false
+      },
+      {
+        targetId: 'tour-target-bottom',
+        tag: 'Step 5 of 7 · Verification & Homework',
+        title: 'Add Synced Checkpoints (CCQs/ICQs) & Homework',
+        desc: 'Click the highlighted bottom tabs anytime to open Checkpoints & Goal Checks (which flag directly onto your timeline and projector board) or assign tiered Homework & Extension tasks.',
         showLoadDemoBtn: false
       },
       {
         targetId: 'right-pane',
-        tag: 'Step 5 of 6 · Learner Diversity',
-        title: 'Differentiate by Readiness Tiers & Modalities',
-        desc: 'Use the right-hand dock to switch between Contingent Scaffolds, Readiness Tiers (Emerging Support / Core / Stretch), and UDL Modalities—and stamp adaptations onto cards without cluttering the student projector board.',
+        tag: 'Step 6 of 7 · Learner Diversity',
+        title: 'Differentiate by Scaffolds, Readiness Tiers & Modalities',
+        desc: 'Switch tabs in the right-hand dock to view Contingent Scaffolds, Readiness Tiers (Emerging / Core / Stretch), and UDL Modalities—and click 📥 Stamp to attach teacher notes onto cards without cluttering the student projector board.',
         showLoadDemoBtn: false
       },
       {
         targetId: 'tour-target-ai',
-        tag: 'Step 6 of 6 · AI Audit & Rehearsal',
+        tag: 'Step 7 of 7 · AI Audit & Rehearsal',
         title: 'Audit Goal Alignment or Rehearse with AI Students',
-        desc: 'When ready, click 🎯 Audit KSA to check if your activities achieve your objectives, or 🤖 Try with AI to test your lesson on simulated P1–F6 students (opens in a new tab).',
+        desc: 'Click 🎯 Audit KSA to verify whether your activities achieve your objectives, or 🤖 Try with AI to test your lesson on simulated P1–F6 students. Both open safely in a new tab.',
         showLoadDemoBtn: false
       }
     ];
@@ -2711,12 +2899,15 @@
       topic: '',
       langStrand: 'Speaking',
       langSubskill: 'Functional Exchanges (Requests, Advice, Apologies)',
+      langSubskillCustom: '',
       lang: '',
       knowledgeObj: '',
       verb: 'Apply|2',
+      verbCustom: '',
       target: '',
       criterion: '',
       edbValue: '',
+      edbValueCustom: '',
       attitudeDesc: '',
       constraints: {
         fixedRows: true,
@@ -2739,8 +2930,31 @@
       activeIdx: 0,
       remainingSeconds: 480,
       timerRunning: false,
-      intervalId: null
+      intervalId: null,
+      activeSpeaker: 'TTT',
+      tttSeconds: 0,
+      sttSeconds: 0
     };
+
+    function getResolvedSubskill() {
+      return state.langSubskill === 'OTHER'
+        ? (state.langSubskillCustom.trim() || 'Custom Focus')
+        : state.langSubskill;
+    }
+
+    function getResolvedVerb() {
+      const [verbWord, tierStr] = state.verb.split('|');
+      const resolved = verbWord === 'OTHER'
+        ? (state.verbCustom.trim() || 'Apply')
+        : verbWord;
+      return { word: resolved, tier: Number(tierStr) || 2 };
+    }
+
+    function getResolvedEdbValue() {
+      return state.edbValue === 'OTHER'
+        ? (state.edbValueCustom.trim() || 'Custom Value')
+        : state.edbValue;
+    }
 
     function persistState() {
       try {
@@ -2753,12 +2967,15 @@
           topic: state.topic,
           langStrand: state.langStrand,
           langSubskill: state.langSubskill,
+          langSubskillCustom: state.langSubskillCustom,
           lang: state.lang,
           knowledgeObj: state.knowledgeObj,
           verb: state.verb,
+          verbCustom: state.verbCustom,
           target: state.target,
           criterion: state.criterion,
           edbValue: state.edbValue,
+          edbValueCustom: state.edbValueCustom,
           attitudeDesc: state.attitudeDesc,
           constraints: state.constraints,
           splitIndex: state.splitIndex,
@@ -2786,6 +3003,7 @@
         Object.assign(state, parsed);
         state.sequence = (state.sequence || []).map(item => ({
           ...item,
+          boardPrompt: item.boardPrompt || item.customNote || '',
           adaptations: Array.isArray(item.adaptations) ? item.adaptations : []
         }));
         return true;
@@ -2820,10 +3038,24 @@
       const sel = document.getElementById('ctx-lang-subskill');
       if (!sel) return;
       const list = SUBSKILL_TAXONOMY[strand] || SUBSKILL_TAXONOMY.Speaking;
-      sel.innerHTML = list.map(sub =>
-        `<option value="${escapeHtml(sub)}" ${sub === selectedSub ? 'selected' : ''}>${escapeHtml(sub)}</option>`
-      ).join('');
+      sel.innerHTML = list.map(sub => {
+        const label = sub === 'OTHER' ? 'Other / Custom Sub-Skill...' : sub;
+        return `<option value="${escapeHtml(sub)}" ${sub === selectedSub ? 'selected' : ''}>${escapeHtml(label)}</option>`;
+      }).join('');
       state.langSubskill = sel.value;
+      syncCustomInputVisibility();
+    }
+
+    function syncCustomInputVisibility() {
+      const subCustomEl = document.getElementById('ctx-lang-subskill-custom');
+      if (subCustomEl) subCustomEl.classList.toggle('hidden', state.langSubskill !== 'OTHER');
+
+      const verbCustomEl = document.getElementById('obj-verb-custom');
+      const isVerbOther = state.verb.startsWith('OTHER|');
+      if (verbCustomEl) verbCustomEl.classList.toggle('hidden', !isVerbOther);
+
+      const edbCustomEl = document.getElementById('obj-edb-value-custom');
+      if (edbCustomEl) edbCustomEl.classList.toggle('hidden', state.edbValue !== 'OTHER');
     }
 
     function handleStrandChange(strand) {
@@ -2847,12 +3079,10 @@
         setMode(state.mode || 'pedagogy', false);
         renderAll();
       } else {
-        // Default startup: clean Blank Canvas
         loadPreset('blank', false);
         setMode('pedagogy', false);
       }
 
-      // Auto-launch walkthrough tour once for first-time visitors
       let seenTour = false;
       try { seenTour = localStorage.getItem(TOUR_SEEN_KEY) === '1'; } catch (e) {}
       if (!seenTour) {
@@ -2896,12 +3126,15 @@
       state.topic = p.topic;
       state.langStrand = p.langStrand || 'Speaking';
       state.langSubskill = p.langSubskill || SUBSKILL_TAXONOMY[state.langStrand][0];
+      state.langSubskillCustom = p.langSubskillCustom || '';
       state.lang = p.lang;
       state.knowledgeObj = p.knowledgeObj || '';
       state.verb = p.verb;
+      state.verbCustom = p.verbCustom || '';
       state.target = p.target;
       state.criterion = p.criterion;
       state.edbValue = p.edbValue || '';
+      state.edbValueCustom = p.edbValueCustom || '';
       state.attitudeDesc = p.attitudeDesc || '';
       state.constraints = { ...p.constraints };
       state.splitIndex = p.splitIndex;
@@ -2916,6 +3149,7 @@
           ...lib,
           mins: item.mins ?? lib.mins,
           customNote: item.customNote ?? interpolateText(lib.desc),
+          boardPrompt: item.boardPrompt ?? interpolateText(lib.boardPrompt || lib.desc),
           adaptations: [...(item.adaptations || [])],
           theoryOpen: false
         };
@@ -2945,19 +3179,23 @@
       document.getElementById('ctx-topic').value = state.topic;
       document.getElementById('ctx-lang-strand').value = state.langStrand;
       document.getElementById('ctx-lang-subskill').value = state.langSubskill;
+      document.getElementById('ctx-lang-subskill-custom').value = state.langSubskillCustom;
       document.getElementById('ctx-lang').value = state.lang;
 
       document.getElementById('obj-knowledge').value = state.knowledgeObj;
       document.getElementById('obj-verb').value = state.verb;
+      document.getElementById('obj-verb-custom').value = state.verbCustom;
       document.getElementById('obj-target').value = state.target;
       document.getElementById('obj-criterion').value = state.criterion;
       document.getElementById('obj-edb-value').value = state.edbValue;
+      document.getElementById('obj-edb-value-custom').value = state.edbValueCustom;
       document.getElementById('obj-attitude-desc').value = state.attitudeDesc;
 
       document.getElementById('hw-due').value = state.homework.due || 'Next Lesson';
       document.getElementById('hw-task').value = state.homework.task || '';
       document.getElementById('hw-support').value = state.homework.support || '';
 
+      syncCustomInputVisibility();
       updateConstraintPills();
       updateBloomBadge();
       updateCollapsedPreview();
@@ -2968,11 +3206,11 @@
       state.topic = document.getElementById('ctx-topic').value;
       state.langStrand = document.getElementById('ctx-lang-strand').value;
       state.langSubskill = document.getElementById('ctx-lang-subskill').value;
+      state.langSubskillCustom = document.getElementById('ctx-lang-subskill-custom').value;
 
       const prevLang = state.lang;
       state.lang = document.getElementById('ctx-lang').value;
 
-      // Auto-sync Knowledge objective if empty or matching previous auto-sync
       const knowInput = document.getElementById('obj-knowledge');
       const prevAutoKnow = prevLang ? `Understand the form, meaning, and usage of ${prevLang}.` : '';
       if (!knowInput.value || knowInput.value === prevAutoKnow) {
@@ -2986,11 +3224,14 @@
 
       state.knowledgeObj = knowInput.value;
       state.verb = document.getElementById('obj-verb').value;
+      state.verbCustom = document.getElementById('obj-verb-custom').value;
       state.target = targetInput.value;
       state.criterion = document.getElementById('obj-criterion').value;
       state.edbValue = document.getElementById('obj-edb-value').value;
+      state.edbValueCustom = document.getElementById('obj-edb-value-custom').value;
       state.attitudeDesc = document.getElementById('obj-attitude-desc').value;
 
+      syncCustomInputVisibility();
       updateBloomBadge();
       updateCollapsedPreview();
       renderActivityLibrary();
@@ -3023,9 +3264,9 @@
     function updateCollapsedPreview() {
       const el = document.getElementById('collapsed-summary-preview');
       if (!el) return;
-      const [v] = state.verb.split('|');
+      const vObj = getResolvedVerb();
       const fw = THEORY_FRAMEWORKS[state.theoryFramework] || THEORY_FRAMEWORKS.pwp;
-      el.textContent = `${state.band} · ${fw.short} · ${state.langStrand} · ${state.topic || 'Untitled'} · Goal: ${v} ${state.target || state.lang || ''}`;
+      el.textContent = `${state.band} · ${fw.short} · ${state.langStrand} · ${state.topic || 'Untitled'} · Goal: ${vObj.word} ${state.target || state.lang || ''}`;
     }
 
     function syncDurationPreset(val) {
@@ -3078,7 +3319,7 @@
     }
 
     function updateBloomBadge() {
-      const tier = Number((state.verb.split('|')[1]) || 2);
+      const { tier } = getResolvedVerb();
       const badge = document.getElementById('bloom-badge');
       if (tier === 1) {
         badge.textContent = 'Tier 1 · Recognition & Recall';
@@ -3111,18 +3352,23 @@
         return;
       }
       state.bottomDrawer = drawerName;
-      document.getElementById('checkpoints-module').classList.toggle('hidden', drawerName !== 'checkpoints');
-      document.getElementById('homework-module').classList.toggle('hidden', drawerName !== 'homework');
+      const chkMod = document.getElementById('checkpoints-module');
+      const hwMod = document.getElementById('homework-module');
+      chkMod.classList.toggle('hidden', drawerName !== 'checkpoints');
+      hwMod.classList.toggle('hidden', drawerName !== 'homework');
       document.getElementById('btn-close-bottom-drawer').classList.remove('hidden');
 
       const chkBtn = document.getElementById('btn-drawer-checkpoints');
       const hwBtn = document.getElementById('btn-drawer-homework');
       chkBtn.className = drawerName === 'checkpoints'
-        ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-200/80 text-amber-950 border border-amber-400 transition inline-flex items-center gap-1.5'
-        : 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 transition inline-flex items-center gap-1.5';
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-200/80 text-amber-950 border border-amber-400 transition inline-flex items-center gap-1.5'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 transition inline-flex items-center gap-1.5';
       hwBtn.className = drawerName === 'homework'
-        ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-white border border-slate-900 transition inline-flex items-center gap-1.5'
-        : 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition inline-flex items-center gap-1.5';
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-white border border-slate-900 transition inline-flex items-center gap-1.5'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition inline-flex items-center gap-1.5';
+
+      const activeTarget = drawerName === 'checkpoints' ? chkMod : hwMod;
+      setTimeout(() => activeTarget.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
     }
 
     function closeBottomDrawer() {
@@ -3132,9 +3378,9 @@
       document.getElementById('btn-close-bottom-drawer').classList.add('hidden');
 
       document.getElementById('btn-drawer-checkpoints').className =
-        'px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 transition inline-flex items-center gap-1.5';
+        'px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 transition inline-flex items-center gap-1.5';
       document.getElementById('btn-drawer-homework').className =
-        'px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition inline-flex items-center gap-1.5';
+        'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition inline-flex items-center gap-1.5';
     }
 
     // -------------------------------------------------------------------------
@@ -3449,6 +3695,7 @@
           ...lib,
           title: interpolateText(lib.title),
           customNote: interpolateText(lib.desc),
+          boardPrompt: interpolateText(lib.boardPrompt || lib.desc),
           adaptations: [],
           theoryOpen: false
         };
@@ -3466,8 +3713,9 @@
       const msgEl = document.getElementById('copilot-summary-msg');
       const chipsRow = document.getElementById('copilot-chips-row');
 
-      const [verbWord, tierStr] = state.verb.split('|');
-      const objTier = Number(tierStr) || 2;
+      const vObj = getResolvedVerb();
+      const verbWord = vObj.word;
+      const objTier = vObj.tier;
       const isPedagogy = state.mode === 'pedagogy';
       const fw = THEORY_FRAMEWORKS[state.theoryFramework] || THEORY_FRAMEWORKS.pwp;
 
@@ -3486,13 +3734,11 @@
       const hasPre = state.sequence.some(i => i.stage === 'Pre');
       const whileTasks = state.sequence.filter(i => i.stage === 'While');
       const hasPost = state.sequence.some(i => i.stage === 'Post');
-      const hasFreeTask = state.sequence.some(i => i.control === 4);
       const hasKinesthetic = state.sequence.some(i => (i.modalities || []).includes('Kinesthetic'));
       const hasSocial = state.sequence.some(i => (i.modalities || []).includes('Social') || i.pattern.includes('S↔S') || i.pattern.includes('S-S-S'));
       const maxTaskTier = state.sequence.reduce((m, i) => Math.max(m, i.bloomTier || 1), 1);
       const totalMins = state.sequence.reduce((s, i) => s + i.mins, 0);
 
-      // Check whether declared Main Strand is actually practiced
       const targetSkillTag = state.langStrand === 'Grammar & Vocab' ? null : state.langStrand;
       const hasDeclaredStrand = !targetSkillTag || state.sequence.some(i => (i.skills || []).includes(targetSkillTag));
 
@@ -3502,7 +3748,7 @@
         summaryText = 'Pick a preset example in the top bar or adopt a starter block below.';
         chips.push({
           tag: 'Quick Start · Example',
-          title: 'Load P4 Cha Chaan Teng Lesson (40m)',
+          title: 'Load P4 Cha Chaan Teng (PPP I→We→You)',
           btn: '✨ Load',
           tone: 'teal',
           action: `document.getElementById('preset-select').value='p4_canteen'; loadPreset('p4_canteen');`
@@ -3515,7 +3761,6 @@
           action: `adoptSuggestedCard('inst_explicit_grammar', 'start')`
         });
       } else {
-        // Check 1: Main Language Strand Mismatch
         if (isPedagogy && targetSkillTag && !hasDeclaredStrand && chips.length < 2) {
           statusLabel = `Missing ${targetSkillTag}`;
           statusCls = 'bg-amber-100 text-amber-900';
@@ -3536,25 +3781,24 @@
           });
         }
 
-        // Check 2: Pathway-Specific Rules
         if (isPedagogy && state.theoryFramework === 'ppp' && chips.length < 2) {
           if (!hasInstruction) {
-            statusLabel = 'Missing Presentation';
+            statusLabel = 'Missing "I Do"';
             statusCls = 'bg-amber-100 text-amber-900';
-            summaryText = 'PPP pathway expects explicit Presentation before Practice/Production.';
+            summaryText = 'PPP pathway expects Presentation (I Do) before We Do / You Do.';
             chips.push({
-              tag: 'PPP · Present',
+              tag: 'PPP · I Do',
               title: 'Explicit Form & Meaning ("I Do")',
               btn: '✓ Adopt',
               tone: 'amber',
               action: `adoptSuggestedCard('inst_explicit_grammar', 'start')`
             });
-          } else if (hasFreeTask && !hasDrill) {
-            statusLabel = 'Missing Practice';
+          } else if (whileTasks.length > 0 && !hasDrill) {
+            statusLabel = 'Missing "We Do"';
             statusCls = 'bg-amber-100 text-amber-900';
-            summaryText = 'PPP pathway requires a Controlled Practice drill before open Production.';
+            summaryText = 'PPP gradual release needs Guided Practice (We Do) between I Do and You Do.';
             chips.push({
-              tag: 'PPP · Practice',
+              tag: 'PPP · We Do',
               title: 'Row Substitution Drill (7m)',
               btn: '✓ Adopt',
               tone: 'amber',
@@ -3589,13 +3833,13 @@
           }
         }
 
-        // Check 3: EDB Priority Value (Attitude) Support
-        if (isPedagogy && state.edbValue && !hasSocial && chips.length < 2) {
+        const resolvedEdb = getResolvedEdbValue();
+        if (isPedagogy && resolvedEdb && !hasSocial && chips.length < 2) {
           statusLabel = 'Value Cultivation Gap';
           statusCls = 'bg-rose-100 text-rose-800';
-          summaryText = `EDB Value "${state.edbValue}" needs peer interaction or reflection to manifest.`;
+          summaryText = `EDB Value "${resolvedEdb}" needs peer interaction or reflection to manifest.`;
           chips.push({
-            tag: `Value · ${state.edbValue}`,
+            tag: `Value · ${resolvedEdb}`,
             title: 'Pyramid Consensus (1→2→4) (16m)',
             btn: '✓ Adopt',
             tone: 'rose',
@@ -3603,7 +3847,6 @@
           });
         }
 
-        // Check 4: Kinesthetic Diversity Toggle
         if (isPedagogy && state.constraints.kinestheticNeed && !hasKinesthetic && chips.length < 2) {
           statusLabel = 'Desk-Bound Alert';
           statusCls = 'bg-orange-100 text-orange-900';
@@ -3617,7 +3860,6 @@
           });
         }
 
-        // Check 5: Objective Bloom Tier vs Task Demand
         if (isPedagogy && objTier > maxTaskTier && chips.length < 2) {
           statusLabel = 'Skills Verb Mismatch';
           statusCls = 'bg-amber-100 text-amber-900';
@@ -3631,7 +3873,6 @@
           });
         }
 
-        // Check 6: End-of-Lesson Goal Verification Evidence
         if (isPedagogy && !hasPost && state.checkpoints.length === 0 && whileTasks.length > 0 && chips.length < 2) {
           statusLabel = 'No Goal Check';
           statusCls = 'bg-rose-100 text-rose-800';
@@ -3645,7 +3886,6 @@
           });
         }
 
-        // Check 7: Pacing Overflow
         if (totalMins > state.duration + 3 && chips.length < 2) {
           statusLabel = `+${totalMins - state.duration}m Over Bell`;
           statusCls = 'bg-amber-100 text-amber-900';
@@ -3659,7 +3899,6 @@
           });
         }
 
-        // Fill remaining slots with helpful next-stage suggestions
         if (whileTasks.length === 0 && chips.length < 2) {
           chips.push({
             tag: `Next · ${fw.stageLabels.While}`,
@@ -3733,6 +3972,7 @@
         ...lib,
         title: interpolateText(lib.title),
         customNote: interpolateText(lib.desc),
+        boardPrompt: interpolateText(lib.boardPrompt || lib.desc),
         adaptations: [],
         theoryOpen: false
       };
@@ -3916,18 +4156,20 @@
     }
 
     // -------------------------------------------------------------------------
-    // 15. TIMELINE MANIPULATION, SEPARATE STAMPING & DRAG-AND-DROP
+    // 15. TIMELINE MANIPULATION, BOARD PROMPT EDITING & DRAG-AND-DROP
     // -------------------------------------------------------------------------
     function addCardToTimeline(libId) {
       const lib = findActivityById(libId);
       if (!lib) return;
       const interpTitle = interpolateText(lib.title);
       const interpNote = interpolateText(lib.desc);
+      const interpBoard = interpolateText(lib.boardPrompt || lib.desc);
       state.sequence.push({
         uid: 'seq_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         ...lib,
         title: interpTitle,
         customNote: interpNote,
+        boardPrompt: interpBoard,
         adaptations: [],
         theoryOpen: false
       });
@@ -3999,6 +4241,11 @@
 
     function updateItemNote(idx, val) {
       state.sequence[idx].customNote = val;
+      persistState();
+    }
+
+    function updateItemBoardPrompt(idx, val) {
+      state.sequence[idx].boardPrompt = val;
       persistState();
     }
 
@@ -4080,6 +4327,7 @@
             ...lib,
             title: interpolateText(lib.title),
             customNote: interpolateText(lib.desc),
+            boardPrompt: interpolateText(lib.boardPrompt || lib.desc),
             adaptations: [],
             theoryOpen: false
           });
@@ -4096,7 +4344,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // 16. RENDERING: CENTER TIMELINE CARDS & SKILL COVERAGE
+    // 16. RENDERING: CENTER TIMELINE CARDS (TEACHER STEPS + BOARD PROMPT)
     // -------------------------------------------------------------------------
     function renderPacingAndTimeline() {
       const totalMins = state.sequence.reduce((sum, item) => sum + item.mins, 0);
@@ -4285,9 +4533,21 @@
               </div>
 
               <h4 class="text-sm font-bold text-slate-900 mt-1.5 leading-snug">${escapeHtml(item.title)}</h4>
-              <textarea rows="2"
-                        oninput="updateItemNote(${idx}, this.value)"
-                        class="w-full mt-1.5 text-xs text-slate-700 bg-slate-50/90 hover:bg-slate-50 focus:bg-white border border-slate-200/70 focus:border-teal-500 rounded-xl p-2 leading-relaxed focus:outline-none transition">${escapeHtml(item.customNote)}</textarea>
+
+              <div class="mt-2 grid grid-cols-1 xl:grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[9px] font-extrabold uppercase tracking-wider text-slate-400 mb-0.5">👩‍🏫 Teacher Plan & Facilitation</label>
+                  <textarea rows="2"
+                            oninput="updateItemNote(${idx}, this.value)"
+                            class="w-full text-xs text-slate-700 bg-slate-50/90 hover:bg-slate-50 focus:bg-white border border-slate-200/80 focus:border-slate-400 rounded-xl p-2 leading-relaxed focus:outline-none transition">${escapeHtml(item.customNote)}</textarea>
+                </div>
+                <div>
+                  <label class="block text-[9px] font-extrabold uppercase tracking-wider text-teal-700 mb-0.5">📺 Student Board Instructions (Projected)</label>
+                  <textarea rows="2"
+                            oninput="updateItemBoardPrompt(${idx}, this.value)"
+                            class="w-full text-xs text-teal-950 bg-teal-50/40 hover:bg-teal-50/70 focus:bg-white border border-teal-200/90 focus:border-teal-500 rounded-xl p-2 leading-relaxed focus:outline-none transition">${escapeHtml(item.boardPrompt || item.customNote)}</textarea>
+                </div>
+              </div>
 
               ${adaptationsHtml}
 
@@ -4495,7 +4755,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // 18. CLASSROOM BOARD / PROJECTOR VIEW & COUNTDOWN TIMER
+    // 18. CLASSROOM BOARD / DEMO VIEW + LIVE TTT/STT REHEARSAL TRACKER
     // -------------------------------------------------------------------------
     function openBoardModal() {
       if (state.sequence.length === 0) {
@@ -4510,6 +4770,7 @@
     function closeBoardModal() {
       stopBoardTimer();
       document.getElementById('board-modal').classList.add('hidden');
+      renderPacingAndTimeline();
     }
 
     function stepBoardStage(dir) {
@@ -4518,28 +4779,90 @@
       loadBoardStage(next);
     }
 
+    function updateBoardInstructionLive(val) {
+      const item = state.sequence[boardState.activeIdx];
+      if (!item) return;
+      item.boardPrompt = val;
+      persistState();
+    }
+
+    function setActiveTalkSpeaker(speaker) {
+      boardState.activeSpeaker = speaker;
+      updateTalkTrackerUI();
+    }
+
+    function resetTalkTracker() {
+      boardState.tttSeconds = 0;
+      boardState.sttSeconds = 0;
+      updateTalkTrackerUI();
+    }
+
+    function formatShortSec(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateTalkTrackerUI() {
+      const btnT = document.getElementById('btn-talk-ttt');
+      const btnS = document.getElementById('btn-talk-stt');
+      if (!btnT || !btnS) return;
+
+      document.getElementById('ttt-time-lbl').textContent = formatShortSec(boardState.tttSeconds);
+      document.getElementById('stt-time-lbl').textContent = formatShortSec(boardState.sttSeconds);
+
+      if (boardState.activeSpeaker === 'TTT') {
+        btnT.className = 'py-2 px-2 rounded-xl text-xs font-extrabold border-2 border-indigo-400 bg-indigo-700 text-white shadow-sm transition';
+        btnS.className = 'py-2 px-2 rounded-xl text-xs font-semibold border border-emerald-500/40 bg-emerald-950/60 text-emerald-200 hover:bg-emerald-900 transition';
+      } else {
+        btnS.className = 'py-2 px-2 rounded-xl text-xs font-extrabold border-2 border-emerald-400 bg-emerald-700 text-white shadow-sm transition';
+        btnT.className = 'py-2 px-2 rounded-xl text-xs font-semibold border border-indigo-500/40 bg-indigo-950/60 text-indigo-200 hover:bg-indigo-900 transition';
+      }
+
+      const total = boardState.tttSeconds + boardState.sttSeconds;
+      const summaryEl = document.getElementById('talk-ratio-summary');
+      if (total === 0) {
+        document.getElementById('ttt-bar').style.width = '50%';
+        document.getElementById('stt-bar').style.width = '50%';
+        summaryEl.textContent = 'Tap Teacher or Student while timer runs';
+      } else {
+        const tPct = Math.round((boardState.tttSeconds / total) * 100);
+        const sPct = 100 - tPct;
+        document.getElementById('ttt-bar').style.width = `${tPct}%`;
+        document.getElementById('stt-bar').style.width = `${sPct}%`;
+        const verdict = sPct >= 55 ? 'Strong STT balance ✓' : (tPct > 65 ? 'High TTT—release to students' : 'Balanced');
+        summaryEl.textContent = `TTT: ${tPct}% · STT: ${sPct}% (${verdict})`;
+      }
+    }
+
     function loadBoardStage(idx) {
       stopBoardTimer();
       boardState.activeIdx = idx;
       const item = state.sequence[idx];
       boardState.remainingSeconds = (item.mins || 5) * 60;
 
-      const [verbWord] = state.verb.split('|');
+      boardState.activeSpeaker = (item.pattern || '').startsWith('T→') ? 'TTT' : 'STT';
+      updateTalkTrackerUI();
+
+      const vObj = getResolvedVerb();
+      const resolvedEdb = getResolvedEdbValue();
+      const resolvedSub = getResolvedSubskill();
+
       document.getElementById('board-context-title').textContent =
         `HK ${state.band} · ${state.topic || 'English Lesson'} (${state.duration} mins)`;
 
       document.getElementById('board-goal-text').textContent =
-        `We are learning to ${verbWord.toLowerCase()} ${state.target || interpolateText('{focus}')}.`;
+        `We are learning to ${vObj.word.toLowerCase()} ${state.target || interpolateText('{focus}')}.`;
 
       const criteriaList = [
         state.knowledgeObj
           ? `[K] ${state.knowledgeObj}`
           : `[K] I can understand and use ${state.lang || 'today’s target language'}.`,
         state.criterion
-          ? `[S] I can ${verbWord.toLowerCase()} ${state.target || ''} ${state.criterion}.`
+          ? `[S] I can ${vObj.word.toLowerCase()} ${state.target || ''} ${state.criterion}.`
           : `[S] I can participate actively in English with my partner.`,
-        state.edbValue
-          ? `[A · ${state.edbValue}] ${state.attitudeDesc || 'I can show respect and teamwork in class.'}`
+        resolvedEdb
+          ? `[A · ${resolvedEdb}] ${state.attitudeDesc || 'I can show respect and teamwork in class.'}`
           : `[A] I can check my own accuracy and support my partner.`
       ];
       document.getElementById('board-ican-list').innerHTML = criteriaList
@@ -4547,7 +4870,7 @@
         .join('');
 
       document.getElementById('board-lang-focus').textContent =
-        `${state.langStrand} (${state.langSubskill}): ${state.lang || 'Target Language'}`;
+        `${state.langStrand} (${resolvedSub}): ${state.lang || 'Target Language'}`;
 
       const sLabel = getStageDisplayLabel(item.stage);
       document.getElementById('board-stage-counter').textContent = `Stage ${idx + 1} / ${state.sequence.length}`;
@@ -4558,7 +4881,9 @@
       document.getElementById('board-pattern-badge').textContent = `👥 ${item.pattern}`;
       document.getElementById('board-stage-mins').textContent = `${item.mins} mins`;
       document.getElementById('board-stage-title').textContent = item.title;
-      document.getElementById('board-stage-instructions').textContent = item.customNote;
+
+      const boardBox = document.getElementById('board-stage-instructions');
+      boardBox.value = item.boardPrompt || item.customNote || '';
 
       document.getElementById('board-roadmap-pills').innerHTML = state.sequence.map((st, sIdx) => `
         <button onclick="loadBoardStage(${sIdx})"
@@ -4606,7 +4931,10 @@
         boardState.intervalId = setInterval(() => {
           if (boardState.remainingSeconds > 0) {
             boardState.remainingSeconds -= 1;
+            if (boardState.activeSpeaker === 'TTT') boardState.tttSeconds += 1;
+            else boardState.sttSeconds += 1;
             updateBoardTimerDisplay();
+            updateTalkTrackerUI();
           } else {
             stopBoardTimer();
             showToast('⏰ Stage time is up!');
@@ -4659,6 +4987,7 @@
       const pattern = document.getElementById('cust-pattern').value;
       const matsRaw = document.getElementById('cust-materials').value.trim();
       const desc = document.getElementById('cust-desc').value.trim() || 'Custom teacher-designed stage for {topic} focusing on {focus}.';
+      const boardPrompt = document.getElementById('cust-board').value.trim() || '1. Work on {topic} with your partner.\n2. Use {focus} in every turn!';
 
       const skills = Array.from(document.querySelectorAll('input[name="cust-skills"]:checked')).map(cb => cb.value);
       const modalities = Array.from(document.querySelectorAll('input[name="cust-mods"]:checked')).map(cb => cb.value);
@@ -4681,6 +5010,7 @@
         pattern,
         materials,
         desc,
+        boardPrompt,
         theory: 'Teacher-Contextualized Practice',
         theoryNote: 'Custom stage tailored directly to local syllabus pacing and class diversity needs.',
         scaffold: {
@@ -4701,7 +5031,9 @@
     }
 
     function buildFormattedLessonText() {
-      const [verbWord] = state.verb.split('|');
+      const vObj = getResolvedVerb();
+      const resolvedSub = getResolvedSubskill();
+      const resolvedEdb = getResolvedEdbValue();
       const totalMins = state.sequence.reduce((s, i) => s + i.mins, 0);
       const mats = getAggregatedMaterials();
       const fw = THEORY_FRAMEWORKS[state.theoryFramework] || THEORY_FRAMEWORKS.pwp;
@@ -4719,12 +5051,12 @@
         `Instructional Pathway: ${fw.name}`,
         `Classroom Context: ${activeReality.length ? activeReality.join(', ') : 'Standard HK Classroom'}`,
         `Theme / Topic: ${state.topic || 'N/A'}`,
-        `Key Language Focus: ${state.langStrand} → ${state.langSubskill} | Items: ${state.lang || 'N/A'}`,
+        `Key Language Focus: ${state.langStrand} → ${resolvedSub} | Items: ${state.lang || 'N/A'}`,
         `------------------------------------------------------------`,
         `KSA LEARNING OBJECTIVES:`,
         `• [K] Knowledge: ${state.knowledgeObj || 'Understand form and meaning of ' + (state.lang || 'target language')}`,
-        `• [S] Skills: By the end of the lesson, students will be able to ${verbWord.toLowerCase()} ${state.target || '[target focus]'} ${state.criterion || ''}.`,
-        `• [A] Attitude / EDB Value: ${state.edbValue ? state.edbValue + (state.attitudeDesc ? ' — ' + state.attitudeDesc : '') : 'N/A'}`,
+        `• [S] Skills: By the end of the lesson, students will be able to ${vObj.word.toLowerCase()} ${state.target || '[target focus]'} ${state.criterion || ''}.`,
+        `• [A] Attitude / EDB Value: ${resolvedEdb ? resolvedEdb + (state.attitudeDesc ? ' — ' + state.attitudeDesc : '') : 'N/A'}`,
         `Prep & Materials Needed: ${mats.length > 0 ? mats.join(', ') : 'Standard board & textbook'}`,
         `============================================================`,
         `1. SEQUENCED LESSON PROCEDURE:`
@@ -4741,7 +5073,10 @@
         const skillStr = (item.skills || []).join('/');
         const modStr = (item.modalities || []).join('/');
         lines.push(`${idx + 1}. [${start}-${running}m | ${sLabel} | ${skillStr} | ${item.pattern} | ${modStr}] ${item.title}`);
-        lines.push(`   Steps: ${item.customNote}`);
+        lines.push(`   Teacher Steps: ${item.customNote}`);
+        if (item.boardPrompt) {
+          lines.push(`   Student Board Prompt: ${item.boardPrompt.replace(/\n+/g, ' ')}`);
+        }
         (item.adaptations || []).forEach(ad => {
           lines.push(`   ${ad.label}: ${ad.text}`);
         });
@@ -4793,7 +5128,9 @@
     }
 
     function downloadFormattedDoc() {
-      const [verbWord] = state.verb.split('|');
+      const vObj = getResolvedVerb();
+      const resolvedSub = getResolvedSubskill();
+      const resolvedEdb = getResolvedEdbValue();
       const totalMins = state.sequence.reduce((s, i) => s + i.mins, 0);
       const mats = getAggregatedMaterials();
       const fw = THEORY_FRAMEWORKS[state.theoryFramework] || THEORY_FRAMEWORKS.pwp;
@@ -4807,6 +5144,9 @@
         running += item.mins;
         const sLabel = getStageDisplayLabel(item.stage);
         const adapts = (item.adaptations || []).map(a => `<div style="margin-top:4px;color:#581c87;"><strong>${escapeHtml(a.label)}:</strong> ${escapeHtml(a.text)}</div>`).join('');
+        const boardHtml = item.boardPrompt
+          ? `<div style="margin-top:5px;padding:4px 6px;background:#f0fdfa;border-left:3px solid #0d9488;font-size:10.5pt;color:#115e59;"><strong>Board Instructions:</strong> ${escapeHtml(item.boardPrompt)}</div>`
+          : '';
         return `${splitRow}
           <tr>
             <td style="padding:8px;border:1px solid #cbd5e1;vertical-align:top;width:14%;"><strong>${start}–${running}m</strong><br/><span style="color:#475569;">(${item.mins} mins)</span></td>
@@ -4814,6 +5154,7 @@
             <td style="padding:8px;border:1px solid #cbd5e1;vertical-align:top;">
               <strong>${escapeHtml(item.title)}</strong>
               <div style="margin-top:4px;">${escapeHtml(item.customNote)}</div>
+              ${boardHtml}
               ${adapts}
             </td>
             <td style="padding:8px;border:1px solid #cbd5e1;vertical-align:top;width:22%;font-size:11px;color:#334155;">${escapeHtml(item.theory)}</td>
@@ -4832,10 +5173,10 @@
           <p style="margin-top:0;color:#475569;"><strong>Instructional Pathway:</strong> ${escapeHtml(fw.name)}</p>
           <table style="width:100%;border-collapse:collapse;margin-bottom:14px;">
             <tr><td style="padding:6px;border:1px solid #cbd5e1;background:#f8fafc;width:25%;"><strong>Theme / Context</strong></td><td style="padding:6px;border:1px solid #cbd5e1;">${escapeHtml(state.topic || 'N/A')}</td></tr>
-            <tr><td style="padding:6px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>Language Focus</strong></td><td style="padding:6px;border:1px solid #cbd5e1;"><strong>${escapeHtml(state.langStrand)} → ${escapeHtml(state.langSubskill)}:</strong> ${escapeHtml(state.lang || 'N/A')}</td></tr>
+            <tr><td style="padding:6px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>Language Focus</strong></td><td style="padding:6px;border:1px solid #cbd5e1;"><strong>${escapeHtml(state.langStrand)} → ${escapeHtml(resolvedSub)}:</strong> ${escapeHtml(state.lang || 'N/A')}</td></tr>
             <tr><td style="padding:6px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>[K] Knowledge Objective</strong></td><td style="padding:6px;border:1px solid #cbd5e1;">${escapeHtml(state.knowledgeObj || 'N/A')}</td></tr>
-            <tr><td style="padding:6px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>[S] Skills Objective</strong></td><td style="padding:6px;border:1px solid #cbd5e1;">Students will be able to ${escapeHtml(verbWord.toLowerCase())} ${escapeHtml(state.target || '')} ${escapeHtml(state.criterion || '')}.</td></tr>
-            <tr><td style="padding:6px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>[A] Attitude / EDB Value</strong></td><td style="padding:6px;border:1px solid #cbd5e1;">${escapeHtml(state.edbValue ? state.edbValue + (state.attitudeDesc ? ' — ' + state.attitudeDesc : '') : 'N/A')}</td></tr>
+            <tr><td style="padding:6px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>[S] Skills Objective</strong></td><td style="padding:6px;border:1px solid #cbd5e1;">Students will be able to ${escapeHtml(vObj.word.toLowerCase())} ${escapeHtml(state.target || '')} ${escapeHtml(state.criterion || '')}.</td></tr>
+            <tr><td style="padding:6px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>[A] Attitude / EDB Value</strong></td><td style="padding:6px;border:1px solid #cbd5e1;">${escapeHtml(resolvedEdb ? resolvedEdb + (state.attitudeDesc ? ' — ' + state.attitudeDesc : '') : 'N/A')}</td></tr>
             <tr><td style="padding:6px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>Materials & Prep</strong></td><td style="padding:6px;border:1px solid #cbd5e1;">${escapeHtml(mats.length ? mats.join(', ') : 'Standard board & textbook')}</td></tr>
           </table>
           <h3 style="color:#0f172a;margin-bottom:6px;">1. Sequenced Lesson Procedure</h3>
