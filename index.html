@@ -199,10 +199,10 @@
       <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-100">
         <div class="flex flex-wrap items-center gap-2">
           <!-- Pedagogical Pathway Selector + Prescriber -->
-          <div id="tour-target-pathway" class="flex items-center gap-1.5 bg-indigo-50/70 border border-indigo-200 px-2.5 py-1 rounded-xl">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-900">Frame:</span>
+          <div id="tour-target-pathway" class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 bg-indigo-50/70 border border-indigo-200 px-2.5 py-1 rounded-xl w-full sm:w-auto max-w-full min-w-0">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-900 shrink-0">Frame:</span>
             <select id="theory-framework-select" onchange="setTheoryFramework(this.value)" aria-label="Lesson Design Pathway"
-                    class="bg-transparent text-xs font-bold text-indigo-950 focus:outline-none cursor-pointer">
+                    class="bg-transparent text-xs font-bold text-indigo-950 focus:outline-none cursor-pointer flex-1 min-w-0 max-w-full sm:max-w-[240px] truncate">
               <option value="pwp">PWP / TBLT (Pre–While–Post Task)</option>
               <option value="ppp">PPP (I Do → We Do → You Do)</option>
               <option value="esa">ESA (Engage–Study–Activate)</option>
@@ -212,7 +212,7 @@
               <option value="flipped">Flipped Classroom (Pre-Class → Bridge → Active)</option>
             </select>
             <button type="button" onclick="openPrescriberModal()"
-                    class="ml-0.5 px-2.5 py-0.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition shadow-2xs"
+                    class="shrink-0 ml-0.5 px-2.5 py-0.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition shadow-2xs"
                     title="Set Class Context, Core Language Focus, and Diagnostic Ratings for a Recommended Lesson Frame">
               🧭 Prescribe
             </button>
@@ -4920,13 +4920,13 @@
         <div class="text-xs font-extrabold text-slate-800">🛠️ Troubleshooting &amp; Feedback</div>
         <p class="text-[11px] text-slate-500 mt-0.5">Spotted a bug, layout issue, or have a suggestion for ELT Lesson Studio? Email <span class="font-semibold text-slate-700">dstwong@hkmu.edu.hk</span> with your browser details or a screenshot.</p>
       </div>
-      <div class="flex flex-wrap items-center gap-2 shrink-0">
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto sm:shrink-0">
         <button type="button" onclick="copyTextToClipboard('dstwong@hkmu.edu.hk', 'Copied dstwong@hkmu.edu.hk to clipboard!')"
-                class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold inline-flex items-center gap-1.5 transition">
+                class="w-full sm:w-auto justify-center px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold inline-flex items-center gap-1.5 transition">
           <span>📋 Copy email</span>
         </button>
         <a href="mailto:dstwong@hkmu.edu.hk?subject=ELT%20Lesson%20Studio%20-%20Troubleshooting%20%2F%20Feedback"
-           class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-300 text-xs font-bold inline-flex items-center gap-1.5 transition">
+           class="w-full sm:w-auto justify-center px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-300 text-xs font-bold inline-flex items-center gap-1.5 transition break-all sm:break-normal">
           <span>✉️ Email dstwong@hkmu.edu.hk</span>
         </a>
       </div>
